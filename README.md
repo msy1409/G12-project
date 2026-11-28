@@ -9,8 +9,8 @@ G12-project/
 ├─ frontend/          前端 Vue3 源码（A 负责）：11 个页面（9 业务页 + 403/404 兜底页）、7 个组件（5 复用 + 2 图表）、axios 封装、路由守卫、mock 适配器
 ├─ backend/           后端 Spring Boot 源码（B 负责）：28 个业务接口、鉴权状态机、实体/Mapper/VO
 ├─ database/         schema.sql + seed.sql（B 负责）
-├─ k8s/               全部 K8s yaml（C 01–05、08；B 06+09；A 07）
-├─ evidence/          截图与命令输出证据 01–07（C 采集）
+├─ k8s/               全部 K8s yaml（C 01–05；B 06+09；A 07+08）
+├─ evidence/          截图与命令输出证据 01–07（C 维护目录与文档；05/06/07 演练截图由 B 在 k3s 兜底环境代采）
 ├─ docs/              设计契约、Runbook、操作/事故记录、分工与 AI 声明
 ├─ compose.yaml       本地整套编排（B 负责）
 ├─ .env.example       本地环境变量示例（复制为 .env，.env 不入库）

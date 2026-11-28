@@ -270,7 +270,7 @@ public void transit(Long applyId, int toStatus, String action, Long operatorId, 
 | ≥1 个统计指标 | 3 个统计接口、7 个指标 | ✅ |
 | schema.sql + seed.sql，每主表 ≥10 条 | 6 张表全部 ≥10 条 | ✅ |
 | Java21 + SB3 + MyBatis-Plus + MySQL + JWT | 全部使用 | ✅ |
-| ≥25 个接口 | 27 个业务接口 + 1 健康接口 | ✅ |
+| ≥25 个接口 | 28 个业务接口 + 1 健康接口 | ✅ |
 | Vue3 + Vite + Router + Pinia + Axios + Element Plus | 全部使用 | ✅ |
 | ≥8 个页面 | 9 个 | ✅ |
 | ≥5 个复用组件 | 5 个 | ✅ |

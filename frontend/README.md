@@ -13,8 +13,8 @@ npm run build    # 产物在 dist/
 npm run preview
 ```
 
-开发环境默认 `VITE_USE_MOCK=true`（见 `.env.development`），全部 27 个业务接口由
-`src/mock/adapter.js` 按 `docs/api.md` 在浏览器内模拟，数据落 localStorage。
+开发环境默认 `VITE_USE_MOCK=true`（见 `.env.development`），前端已接的 27 个业务接口由
+`src/mock/adapter.js` 按 `docs/api.md` 在浏览器内模拟，数据落 localStorage（后端共 28 个业务接口，`GET /users/{id}` 前端未接）。
 联调真实后端时改成 `VITE_USE_MOCK=false`，请求走 Vite 代理 `/api → http://localhost:8080`。
 
 ## 演示账号

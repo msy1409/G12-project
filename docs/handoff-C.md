@@ -65,7 +65,7 @@ A 在 `102f8d9` 交付了：`frontend/`（9 个页面 + 7 个组件 + 路由/拦
 > 但 B 的 06 实际是 `port: 8080 → targetPort: 8080`，Service 上**根本没有 80 端口** —— 照 A 的写法，nginx 会 `connect() failed` 到 `g12-backend:80`，**全站 `/api` 502**。
 > C 已改成 `"8080"` 并修正注释。**要通知 A**，别让他下次 pull 之后又改回去。
 
-> **A 没交镜像之前 C 能做什么**：MySQL + 后端可以先跑（`kubectl apply -f k8s/01-06 -f k8s/09`，`kubectl port-forward svc/g12-backend 8080:8080` 验 27 个接口），runbook §7.1 有完整步骤，`evidence/01-image`（后端 2 张）、`03-k8s-deploy` 的 5 张、`04-logs-events` 的 6 张都能先采。
+> **A 没交镜像之前 C 能做什么**：MySQL + 后端可以先跑（`kubectl apply -f k8s/01-06 -f k8s/09`，`kubectl port-forward svc/g12-backend 8080:8080` 验 28 个业务接口），runbook §7.1 有完整步骤，`evidence/01-image`（后端 2 张）、`03-k8s-deploy` 的 5 张、`04-logs-events` 的 6 张都能先采。
 
 ### 2.3.1 已推送记录（2026-11-24）
 
