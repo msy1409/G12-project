@@ -82,6 +82,21 @@ const loading = ref(false)
 const keyword = ref('')
 const confirmRef = ref(null)
 
+/**
+ * 模块一：认证与组织管理 · 部门管理（A · 李燚森）
+ *
+ * 页面权限：ADMIN（路由 meta.roles + 后端 @RequireRole）。
+ * 对接接口：
+ * - GET    /departments       不分页，返回全部部门（含停用）；登录角色都可读
+ * - POST   /departments       新增，deptCode/deptName 唯一，重复 409 DEPT_NAME_EXISTS
+ * - PUT    /departments/{id}  只改名称/负责人/电话，不改 deptCode
+ * - DELETE /departments/{id}  逻辑停用（status=0）
+ *   有启用用户或未完结预约时返回 400 DEPT_IN_USE
+ *
+ * 列表接口不分页，所以前端用 computed 做关键字过滤，DataTable 关闭分页。
+ */
+
+// 列定义：deptCode 是业务唯一键；status 用插槽渲染启用/停用标签
 const columns = [
   { prop: 'deptCode', label: '部门编码', width: 120 },
   { prop: 'deptName', label: '部门名称', minWidth: 150 },
@@ -122,6 +137,7 @@ const rules = {
   managerName: [{ required: true, message: '请输入负责人', trigger: 'blur' }]
 }
 
+// 拉取全部部门（含停用）；GET /departments 不分页
 async function load() {
   loading.value = true
   try {
@@ -133,12 +149,14 @@ async function load() {
   }
 }
 
+// 新增弹窗：清空表单，deptCode 可编辑
 function openCreate() {
   editing.value = null
   Object.assign(form, { deptCode: '', deptName: '', managerName: '', phone: '' })
   dialogVisible.value = true
 }
 
+// 编辑弹窗：回填行数据，deptCode 在表单里禁用
 function openEdit(row) {
   editing.value = row
   Object.assign(form, {
@@ -150,12 +168,14 @@ function openEdit(row) {
   dialogVisible.value = true
 }
 
+// 新增/编辑共用保存：编辑走 PUT，新增走 POST
 async function save() {
   const valid = await formRef.value?.validate().catch(() => false)
   if (!valid) return
   saving.value = true
   try {
     if (editing.value) {
+      // deptCode 不允许改，只提交名称/负责人/电话
       await deptApi.update(editing.value.id, {
         deptName: form.deptName,
         managerName: form.managerName,
@@ -173,6 +193,7 @@ async function save() {
   }
 }
 
+// 停用部门：后端会检查是否还有启用用户/未完结预约，DEPT_IN_USE 时拦截器弹错
 async function disableDept(row) {
   const confirmed = await confirmRef.value.open({
     title: '停用部门',

@@ -1,17 +1,21 @@
 // 契约常量：状态、角色、动作 —— 与 docs/api.md、requirements.md 保持一致
+// 模块一（认证与组织）主要使用 ROLES / ROLE_LABEL / ROLE_TAG_TYPE / BIZ_MESSAGE
 
+// 三种角色码：后端 JWT 与 user.role 都使用这三个大写字符串
 export const ROLES = {
   EMPLOYEE: 'EMPLOYEE',
   AUDITOR: 'AUDITOR',
   ADMIN: 'ADMIN'
 }
 
+// 角色中文名：菜单、标签、用户管理表格统一从这里取
 export const ROLE_LABEL = {
   EMPLOYEE: '员工',
   AUDITOR: '审核员',
   ADMIN: '管理员'
 }
 
+// 角色标签颜色：员工灰、审核员橙、管理员红
 export const ROLE_TAG_TYPE = {
   EMPLOYEE: 'info',
   AUDITOR: 'warning',

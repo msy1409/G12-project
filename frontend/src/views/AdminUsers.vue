@@ -127,6 +127,20 @@ import { ROLE_LABEL, ROLE_TAG_TYPE } from '@/constants'
 
 const store = useUserStore()
 
+/**
+ * 模块一：认证与组织管理 · 用户管理（A · 李燚森）
+ *
+ * 页面权限：ADMIN（路由 meta.roles + 后端 @RequireRole 双重校验）。
+ * 对接接口：
+ * - GET    /users              分页查询，支持 keyword/deptId/role/status
+ * - POST   /users              新增，密码明文传入由后端 BCrypt
+ * - PUT    /users/{id}         修改姓名/手机/部门/角色，不改密码
+ * - PUT    /users/{id}/status  启用(1)/停用(0)
+ * - DELETE /users/{id}         逻辑删除（status=0），历史记录保留
+ *
+ * 注意：响应里永远不含 password；管理员不能停用/删除自己（后端 400）。
+ */
+
 const rows = ref([])
 const loading = ref(false)
 const page = ref(1)
@@ -135,8 +149,10 @@ const total = ref(0)
 const departments = ref([])
 const confirmRef = ref(null)
 
+// 筛选条件与 GET /users 的查询参数一一对应；空字符串表示不筛
 const filters = reactive({ keyword: '', deptId: '', role: '', status: '' })
 
+// 表格列：role/status/actions 用插槽渲染标签和操作按钮
 const columns = [
   { prop: 'id', label: 'ID', width: 70 },
   { prop: 'username', label: '用户名', minWidth: 120 },
@@ -186,10 +202,12 @@ const rules = {
   role: [{ required: true, message: '请选择角色', trigger: 'change' }]
 }
 
+// 判断当前行是否登录管理员自己：自己不能停用/删除自己
 function isSelf(row) {
   return row.id === store.user?.id
 }
 
+// 查询用户列表：分页参数从 DataTable 双向绑定；异常时清空列表，错误由拦截器提示
 async function load() {
   loading.value = true
   try {
@@ -256,12 +274,14 @@ function openEdit(row) {
   dialogVisible.value = true
 }
 
+// 新增/编辑共用保存：编辑走 PUT /users/{id}，新增走 POST /users
 async function save() {
   const valid = await formRef.value?.validate().catch(() => false)
   if (!valid) return
   saving.value = true
   try {
     if (editing.value) {
+      // 编辑不提交 password，避免误改密码
       await userApi.update(editing.value.id, {
         realName: form.realName,
         phone: form.phone,
@@ -270,6 +290,7 @@ async function save() {
       })
       ElMessage.success('用户信息已更新')
     } else {
+      // 新增才提交初始密码，后端 BCrypt 后存库
       await userApi.create({ ...form })
       ElMessage.success('用户创建成功')
     }
@@ -280,6 +301,7 @@ async function save() {
   }
 }
 
+// 停用：先确认，再 PUT status=0；停用后已签发 token 也会在拦截器复查时失效
 async function disableUser(row) {
   const confirmed = await confirmRef.value.open({
     title: '停用用户',
@@ -293,12 +315,14 @@ async function disableUser(row) {
   await load()
 }
 
+// 启用：PUT status=1
 async function enableUser(row) {
   await userApi.setStatus(row.id, 1)
   ElMessage.success('账号已启用')
   await load()
 }
 
+// 删除：契约实现为 status=0，不是物理删除，保留历史审计
 async function removeUser(row) {
   const confirmed = await confirmRef.value.open({
     title: '删除用户',

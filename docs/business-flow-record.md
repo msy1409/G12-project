@@ -168,9 +168,21 @@ FROM apply_process_record WHERE apply_id = <预约 id> ORDER BY id;
 
 | 场景 | 页面操作 | 状态变化 | 证据 |
 |---|---|---|---|
-| 驳回 | 审核列表点「驳回」，必填原因 | 0 → 9（REJECT） | `evidence/business-flow/01-reject.md`：auditor01 驳回单15 返回 HTTP 200，DB 复核 `status=9`；raw `_raw/business-flow/01-reject.txt` |
-| 员工取消 | 我的预约点「取消」 | 0/1/2 → 9（CANCEL） | `evidence/business-flow/02-cancel.md`：emp01 取消单16 返回 HTTP 200，DB 复核 `status=9`；raw `_raw/business-flow/02-cancel.txt` |
-| 越权审核 | 用别的部门审核员打开详情 | HTTP 403 | `evidence/business-flow/03-dept-scope-403.md`：auditor02（市场部）跨部门读/审销售部单13 均返回 `403 DEPT_SCOPE_DENIED`；raw `_raw/business-flow/03-dept-scope-403.txt` |
-| 非法流转 | 已离场/在场单取消或重复离场 | HTTP 400 `STATE_NOT_ALLOWED` | `evidence/business-flow/04-illegal-state-400.md`：单1(status4)取消、单5(status3)取消、单1重复离场均返回 `400 STATE_NOT_ALLOWED`，状态未改；raw `_raw/business-flow/04-illegal-state-400.txt` |
+| 驳回 | 审核列表点「驳回」，必填原因 | 0 → 9（REJECT） | 待补 |
+| 员工取消 | 我的预约点「取消」 | 0/1/2 → 9（CANCEL） | 待补 |
+| 越权审核 | 用别的部门审核员打开详情 | HTTP 403 | 待补 |
+| 非法流转 | 已离场再入场 | HTTP 400 `STATE_NOT_ALLOWED` | 待补 |
 
 > 截图统一放 `evidence/business-flow/`，文件名与上文一致；补图后在每张图旁标注采集时间和登录角色。
+
+## 8. 认证与组织管理联调补充
+
+模块一（登录 / 用户管理 / 部门管理）的接口、权限边界和部署口径见
+`docs/module1-auth-org.md`，这里只记录与主流程相关的认证结论：
+
+- 三种账号都能登录并进入各自工作台：员工 → 我的预约，审核员 → 审核管理，管理员 → 数据统计。
+- 员工/审核员直接访问 `/admin/users`、`/admin/depts`，路由守卫跳 `/403`；后端也会独立校验角色。
+- 管理员用户管理列表返回 12 个账号、部门管理返回 10 个部门，响应均不含 `password`。
+- 用户/部门的写操作（新增、编辑、停用、`USERNAME_EXISTS`、`DEPT_IN_USE`）按契约实现，建议在 C 完成
+  Ingress 部署后按 `module1-auth-org.md` 第 4 节清单点测并补截图。
+- 前端菜单隐藏只是体验，真正的权限边界在后端：`@RequireRole` 管角色，Service 层 `dept_id` 管部门范围。

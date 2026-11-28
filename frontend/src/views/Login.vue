@@ -86,20 +86,35 @@ const router = useRouter()
 const route = useRoute()
 const store = useUserStore()
 
+/**
+ * 模块一：认证与组织管理 · 登录页（A · 李燚森）
+ *
+ * 对接接口：
+ * - POST /auth/login  入参 { username, password }，出参 { token, user }
+ * - GET  /auth/me     登录后刷新页面恢复用户态（路由守卫调用）
+ * - POST /auth/logout 退出（MainLayout 调用）
+ *
+ * 角色：本页公开；登录成功后按 user.role 跳各自首页：
+ * EMPLOYEE → /apply/mine，AUDITOR → /audit/list，ADMIN → /stats。
+ * 账号停用返回 401 USER_DISABLED，密码错返回 401 INVALID_CREDENTIALS。
+ */
 const formRef = ref(null)
 const loading = ref(false)
 const isMock = import.meta.env.VITE_USE_MOCK === 'true'
 
+// 表单只承载登录所需两个字段；演示账号默认填员工，方便快速进入
 const form = reactive({
   username: 'emp01',
   password: '123456'
 })
 
+// 前端只做非空校验，账号/密码是否正确由后端判断，避免前端泄露规则
 const rules = {
   username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
 }
 
+// 三种角色的演示账号；点击后只填表单，不自动提交，避免误登录
 const accounts = [
   { role: '员工', username: 'emp01' },
   { role: '审核员', username: 'auditor01' },
@@ -118,6 +133,7 @@ function fill(account) {
   form.password = '123456'
 }
 
+// 提交登录：校验通过后调 store.login，成功后按 redirect 或角色默认页跳转
 async function submit() {
   if (loading.value) return
   const valid = await formRef.value?.validate().catch(() => false)
@@ -125,8 +141,10 @@ async function submit() {
 
   loading.value = true
   try {
+    // store.login 内部保存 token + user；401 由 axios 拦截器统一弹错
     const user = await store.login({ username: form.username, password: form.password })
     ElMessage.success(`欢迎回来，${user.realName || user.username}`)
+    // 被守卫拦下时会带 redirect，登录后回到原页面
     const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
     router.replace(redirect || homeForRole(user.role))
   } finally {
