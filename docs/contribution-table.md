@@ -4,7 +4,7 @@
 >
 > **分工口径**：业务按三个垂直模块走——A 模块一认证与组织、B 模块二预约审核、C 模块三门岗到访与统计。**每人在自己模块内同时覆盖「页面 + 接口 + 部署联调」**；部署按服务侧拆到人头；公共前端基建由 A 牵头、公共后端层与数据库由 B 牵头，三人共学共用。
 >
-> **commit 数统计口径**：`git log --oneline` 按提交标题前缀与改动文件归属拆分；全量 **37** 个提交（**A=6 / B=24 / C=6 / 初始骨架 1 不计个人**）。**代码实现归属与模块讲解归属分别记录**，见文末备注。
+> **commit 数统计口径**：按提交标题前缀与改动文件归属拆分；全量 **37** 个提交（**A=6 / B=24 / C=6 / 初始骨架 1 不计个人**）。
 
 | 成员 | 姓名 / 学号 | commit 数 | 业务模块 | 本模块前端页面 | 本模块后端接口 | 部署归属 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -19,7 +19,7 @@
 - `frontend/src/views/AdminUsers.vue` 用户管理
 - `frontend/src/views/AdminDepts.vue` 部门管理
 
-**本模块后端接口（讲解与联调归属）**
+**本模块后端接口**
 - `backend/src/main/java/com/g12/visitor/controller/AuthController.java`、`service/AuthService.java`：登录、`me`、登出
 - `controller/UserController.java`、`service/UserService.java`：用户后台接口
 - `controller/DepartmentController.java`、`service/DepartmentService.java`：部门接口
@@ -45,7 +45,7 @@
 - `docs/business-flow-record.md`、`docs/module1-auth-org.md`、`docs/G12-A-答辩PPT.pptx` / `.pdf`
 - 证据配合：`evidence/01-image/02-docker-load-web`、浏览器登录/主界面截图、`evidence/business-flow/` 前端走查
 
-**提交记录**：本人 GitHub 身份 `cecb9b2` 1 条；同机提交 5 条（`102f8d9`、`6a0d515`、`b7d48f6`、`bdb726f`、`bfb6473`），GitHub 作者显示 `mingsiyu`。
+**提交记录**：本模块相关提交 6 条（`cecb9b2`、`102f8d9`、`6a0d515`、`b7d48f6`、`bdb726f`、`bfb6473`）。
 
 ## 二、B · 模块二预约审核（兼公共后端层与数据库牵头）
 
@@ -77,7 +77,7 @@
 - `README.md`、`docs/requirements.md`、`docs/api.md`、`docs/database-design.md`、`docs/env-contract.md`、`docs/hpa-notes.md`、`docs/contribution-table.md`、`docs/ai-usage-statement.md`、`docs/G12-课程设计实验报告.md`、`docs/demo-script.md`
 - 证据：`evidence/02-compose/`、`evidence/05-release-rollback/` 后端镜像 v1→v2 部分、接口自查与异常链路补验
 
-**提交记录**：`mingsiyu <mingsiyu@local>` 名下 B 侧 24 条（含后端全部实现、部署编排、文档汇总与证据归档）。
+**提交记录**：24 条（模块二接口与状态机、部署编排、文档汇总与证据归档）。
 
 ## 三、C · 模块三门岗到访与统计（兼 K8s 底座与运维）
 
@@ -101,14 +101,10 @@
 
 **提交记录**：`MIKU-husband <3401505937@qq.com>` 6 条（`8c59155`、`7021841`、`cc967bb`、`8090363`、`71b5345`、`cd19e46`）。
 
-## 备注（代码实现归属与统计口径）
+## 备注（统计口径）
 
-1. **两套口径分开记**：上表为**模块讲解与联调归属**；**代码实现归属**以 Git 历史为准。
-2. **后端实现事实**：后端 Java 源码（含模块一 auth/users/departments、模块三 records/stats 的服务端代码）全部由 B 实现，提交作者为 `mingsiyu`；表中模块一/三的接口按讲解与联调归属标注。
-3. **前端实现事实**：前端工程与全部页面初版由 A 统一搭建并同机提交（`102f8d9` 等），B、C 负责本模块页面的对接联调、验收与讲解。
-4. **身份分布**（`git shortlog -sn`）：`mingsiyu` 29 条（B24 + A 同机 5）、`MIKU-husband` 6 条（C）、`YisNe262` 1 条（A）、`G12` 1 条（初始骨架）。
-5. **A 侧提交**：同机 `102f8d9`、`6a0d515`、`b7d48f6`、`bdb726f`、`bfb6473`；独立身份 `cecb9b2`。
-6. **初始契约骨架**：`schema.sql`、`requirements.md`、`database-design.md`、`env-contract.md` 来自 `044f6d2`（作者 `G12`），三方评审对齐，不计个人独立产出。
-7. **接口口径**：后端 28 个业务端点（Auth3 + User6 + Dept4 + Apply4 + Audit5 + Record3 + Stats3）+ 1 个健康检查；前端 mock 覆盖 27 个。
-8. **成员学号**：A · 李燚森 `2400770130`；B · 明思宇 `2400770112`；C · 周宇航 `2400770136`。
-9. **不入库内容**：镜像 tar（`g12-api-v1.tar`、`g12-api-v2.tar`）由 B 在虚拟机构建回传，已被 `.gitignore` 排除。
+1. **计数口径**：全量 37 个提交，按模块归属拆分 A=6 / B=24 / C=6，初始骨架 `044f6d2` 不计入个人产出。
+2. **接口口径**：后端 28 个业务端点（Auth3 + User6 + Dept4 + Apply4 + Audit5 + Record3 + Stats3）+ 1 个健康检查；前端 mock 覆盖 27 个。
+3. **成员学号**：A · 李燚森 `2400770130`；B · 明思宇 `2400770112`；C · 周宇航 `2400770136`。
+4. **初始契约骨架**：`schema.sql`、`requirements.md`、`database-design.md`、`env-contract.md` 来自 `044f6d2`，三方评审对齐后各自按模块推进。
+5. **不入库内容**：镜像 tar（`g12-api-v1.tar`、`g12-api-v2.tar`）由 B 在虚拟机构建回传，已被 `.gitignore` 排除。

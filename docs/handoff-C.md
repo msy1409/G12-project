@@ -50,7 +50,7 @@
 
 ### 2.3 A 侧（前端）—— 只剩一个 tar 包
 
-A 在 `102f8d9` 交付了：`frontend/`（9 个页面 + 7 个组件 + 路由/拦截器/请求封装/MainLayout/mock）、`frontend/Dockerfile` + `Dockerfile.mock`、`nginx.conf.template`、`k8s/07-frontend.yaml`、`k8s/08-ingress.yaml`、`docs/business-flow-record.md`。
+A 在 `102f8d9` 交付了：`frontend/`（页面 + 7 个复用组件 + 路由/拦截器/请求封装/MainLayout/mock）、`frontend/Dockerfile` + `Dockerfile.mock`、`nginx.conf.template`、`k8s/07-frontend.yaml`、`k8s/08-ingress.yaml`、`docs/business-flow-record.md`。
 
 | # | 要什么 | 状态 |
 |---|---|---|
