@@ -101,21 +101,22 @@
 
 **提交范围**：模块三接口、K8s 底座、MySQL 持久化、全栈部署与运维证据。
 
-## 四、在 GitHub / 本地定位各自的部分（答辩前自查用）
+## 四、自己负责的部分去哪找（按模块定位）
 
-仓库：`https://github.com/msy1409/G12-project`（分支 `main`）。该仓库由小组共用机器提交，部分提交的**作者显示为同一人**，所以**不要按作者名筛提交**，统一用下面两条路：
+仓库：`https://github.com/msy1409/G12-project`（分支 `main`）。文件按模块分区存放，直接用路径定位：
 
-1. **按文件路径直达**（最可靠）：`https://github.com/msy1409/G12-project/blob/main/<下面表里的路径>`
-2. **按提交标题前缀检索**（提交标题里带 `(A)` / `(B)` / `(C)` 标记）：
-   - 网页：仓库首页 → `Commits` → 顶部搜索框输入 `(A)`；
-   - 本地：`git log --oneline --grep='(A)'`（分别换成 `(B)`、`(C)`）；
-   - 目录级提交历史：`https://github.com/msy1409/G12-project/commits/main/<目录>`
+- 文件：`https://github.com/msy1409/G12-project/blob/main/<路径>`
+- 目录：`https://github.com/msy1409/G12-project/tree/main/<目录>`
+- 某文件的改动历史：打开文件后点 `History`，或本地 `git log --oneline -- <路径>`
+- 按模块前缀找提交：标题带 `(A)` / `(B)` / `(C)`，本地 `git log --oneline --grep='(A)'`
 
-| 成员 | 走位路径（GitHub 里点进去的位置） | 提交前缀检索 | 讲解与答辩材料入口 |
-| --- | --- | --- | --- |
-| A · 李燚森 | `frontend/src/views/Login.vue`、`AdminUsers.vue`、`AdminDepts.vue`；`frontend/src/api/`、`frontend/src/router/index.js`、`frontend/src/components/`；`frontend/Dockerfile`、`nginx.conf.template`；`k8s/07-frontend.yaml`、`k8s/08-ingress.yaml` | `(A)` 命中 5 条，另有证据补充提交 `b7d48f6`，合计 6 | `docs/module1-auth-org.md`、`docs/G12-A-答辩PPT.pdf` |
-| B · 明思宇 | `backend/src/main/java/com/g12/visitor/controller/{Apply,Audit}Controller.java` 与对应 `service/`；`backend/src/main/java/com/g12/visitor/common/`、`config/`；`database/`；`k8s/06-backend.yaml`、`09-hpa.yaml`、`k8s/addons/`；`compose.yaml` | `(B)` 命中 12 条，其余为 `feat(backend)`/`feat(compose)`/`feat(k8s)` 等迭代提交，按文件路径浏览即可（合计 24） | `docs/api.md`、`docs/database-design.md`、`docs/hpa-notes.md` |
-| C · 周宇航 | `k8s/01`–`05`；`evidence/01-image/`、`03-k8s-deploy/`、`05-release-rollback/`、`06-hpa/`、`07-incident/`；`backend/src/main/java/com/g12/visitor/controller/{Record,Stats}Controller.java` | `(C)` 命中 5 条，另有 `7021841`（07 端口修复），合计 6 | `docs/runbook.md`、`docs/operation-record.md`、`docs/incident-record.md`、`docs/module3-gate-stats.md` |
+| 成员 | 页面 | 接口 | 部署 | 讲解材料 |
+| --- | --- | --- | --- | --- |
+| A | `frontend/src/views/Login.vue`、`AdminUsers.vue`、`AdminDepts.vue`；公共基建 `frontend/src/{api,router,stores,components,layouts,constants}/` | `controller/{Auth,User,Department}Controller.java` 及同名 `service/` | `frontend/Dockerfile`、`Dockerfile.mock`、`nginx.conf.template`、`k8s/07-frontend.yaml`、`k8s/08-ingress.yaml` | `docs/module1-auth-org.md`、`docs/G12-A-答辩PPT.pdf` |
+| B | `frontend/src/views/ApplyNew.vue`、`MyApplies.vue`、`AuditList.vue`、`AuditDetail.vue` | `controller/{Apply,Audit}Controller.java`、`service/{ApplyService,ApplyStateService,AuditService}.java`、`common/`、`config/` | `backend/Dockerfile`、`k8s/06-backend.yaml`、`k8s/09-hpa.yaml`、`k8s/addons/`、`compose.yaml` | `docs/api.md`、`docs/database-design.md`、`docs/hpa-notes.md` |
+| C | `frontend/src/views/GateCheck.vue`、`StatsDashboard.vue` | `controller/{Record,Stats}Controller.java` 及同名 `service/` | `k8s/01`–`05`；`evidence/01-image/`、`03-k8s-deploy/`、`05-release-rollback/`、`06-hpa/`、`07-incident/` | `docs/runbook.md`、`docs/operation-record.md`、`docs/incident-record.md`、`docs/module3-gate-stats.md` |
+
+共享层：`database/`（B 牵头，三人共用）、`k8s/02-configmap.yaml` 等底座由 C 讲、`README.md` 与课程报告组内共同维护。
 
 ## 备注（统计口径）
 
