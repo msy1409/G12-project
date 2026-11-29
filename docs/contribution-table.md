@@ -45,7 +45,7 @@
 - `docs/business-flow-record.md`、`docs/module1-auth-org.md`、`docs/G12-A-答辩PPT.pptx` / `.pdf`
 - 证据配合：`evidence/01-image/02-docker-load-web`、浏览器登录/主界面截图、`evidence/business-flow/` 前端走查
 
-**提交记录**：本模块相关提交 6 条（`cecb9b2`、`102f8d9`、`6a0d515`、`b7d48f6`、`bdb726f`、`bfb6473`）。
+**提交范围**：模块一认证与组织的页面、接口与前端部署。
 
 ## 二、B · 模块二预约审核（兼公共后端层与数据库牵头）
 
@@ -77,7 +77,7 @@
 - `README.md`、`docs/requirements.md`、`docs/api.md`、`docs/database-design.md`、`docs/env-contract.md`、`docs/hpa-notes.md`、`docs/contribution-table.md`、`docs/ai-usage-statement.md`、`docs/G12-课程设计实验报告.md`、`docs/demo-script.md`
 - 证据：`evidence/02-compose/`、`evidence/05-release-rollback/` 后端镜像 v1→v2 部分、接口自查与异常链路补验
 
-**提交记录**：24 条（模块二接口与状态机、部署编排、文档汇总与证据归档）。
+**提交范围**：模块二接口与状态机、公共后端层、数据库、后端部署编排与文档汇总。
 
 ## 三、C · 模块三门岗到访与统计（兼 K8s 底座与运维）
 
@@ -99,7 +99,7 @@
 - `docs/runbook.md`、`docs/operation-record.md`、`docs/incident-record.md`、`docs/handoff-C.md`、`docs/module3-gate-stats.md`
 - 证据主责：`evidence/01-image/`、`03-k8s-deploy/`、`04-logs-events/`、`05-release-rollback/`、`06-hpa/`、`07-incident/`、`evidence/collect.sh`
 
-**提交记录**：`MIKU-husband <3401505937@qq.com>` 6 条（`8c59155`、`7021841`、`cc967bb`、`8090363`、`71b5345`、`cd19e46`）。
+**提交范围**：模块三接口、K8s 底座、MySQL 持久化、全栈部署与运维证据。
 
 ## 备注（统计口径）
 
