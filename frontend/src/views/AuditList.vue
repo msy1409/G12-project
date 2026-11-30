@@ -1,6 +1,6 @@
 <template>
   <div class="page">
-    <PageHeader title="审核管理" description="审核本部门访客预约：通过只做 0→1，生成核验码单独操作；驳回为 0→9。">
+    <PageHeader title="审核管理" description="审核本部门访客预约：通过后可直接在列表生成核验码（0→1→2）；驳回为 0→9。">
       <template #actions>
         <el-button :loading="loading" @click="load">刷新</el-button>
       </template>
@@ -81,15 +81,29 @@
 
         <template #actions="{ row }">
           <el-button link type="primary" size="small" @click="goDetail(row)">详情</el-button>
-          <template v-if="activeTab === 'pending'">
+          <template v-if="row.status === 0 && activeTab === 'pending'">
             <el-button link type="success" size="small" @click="approve(row)">通过</el-button>
             <el-button link type="danger" size="small" @click="reject(row)">驳回</el-button>
           </template>
+          <el-button v-if="row.status === 1" link type="warning" size="small" @click="generateCode(row)">生成核验码</el-button>
         </template>
       </DataTable>
     </div>
 
     <ConfirmDialog ref="confirmRef" />
+
+    <el-dialog v-model="codeDialogVisible" title="核验码已生成" width="420px" align-center>
+      <div class="code-dialog">
+        <p class="muted">请把核验码告知访客，门岗凭码登记入场。</p>
+        <div class="verify-code-box">
+          <span class="verify-code">{{ latestCode }}</span>
+        </div>
+        <div class="code-dialog-actions">
+          <el-button @click="copyCode(latestCode)">复制</el-button>
+          <el-button type="primary" @click="codeDialogVisible = false">知道了</el-button>
+        </div>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
@@ -121,6 +135,8 @@ const deptFilter = ref('')
 const dateRange = ref([])
 const departments = ref([])
 const confirmRef = ref(null)
+const codeDialogVisible = ref(false)
+const latestCode = ref('')
 
 const pendingColumns = [
   { prop: 'applyNo', label: '预约单号', minWidth: 170 },
@@ -144,7 +160,7 @@ const allColumns = [
   { prop: 'status', label: '状态', width: 105, slot: 'status' },
   { prop: 'verifyCode', label: '核验码', width: 100, slot: 'verifyCode' },
   { prop: 'createTime', label: '提交时间', minWidth: 160 },
-  { prop: 'actions', label: '操作', width: 90, fixed: 'right', slot: 'actions', tooltip: false }
+  { prop: 'actions', label: '操作', width: 170, fixed: 'right', slot: 'actions', tooltip: false }
 ]
 
 const columns = computed(() => (activeTab.value === 'pending' ? pendingColumns : allColumns))
@@ -210,8 +226,34 @@ async function approve(row) {
   })
   if (!confirmed) return
   await auditApi.approve(row.id, { remark: '同意来访' })
-  ElMessage.success('已审核通过，接下来可生成核验码')
+  ElMessage.success('已审核通过，请在列表直接生成核验码')
+  activeTab.value = 'all'
+  statusFilter.value = ''
+  page.value = 1
   await load()
+}
+
+async function generateCode(row) {
+  const confirmed = await confirmRef.value.open({
+    title: '生成核验码',
+    message: `将为预约 ${row.applyNo}（访客 ${row.visitorName}）生成 6 位数字核验码，状态 1→2。同一预约只能生成一次。`,
+    confirmText: '生成'
+  })
+  if (!confirmed) return
+  const data = await auditApi.verifyCode(row.id)
+  latestCode.value = data.verifyCode
+  codeDialogVisible.value = true
+  ElMessage.success('核验码生成成功')
+  await load()
+}
+
+async function copyCode(code) {
+  try {
+    await navigator.clipboard.writeText(String(code))
+    ElMessage.success('核验码已复制')
+  } catch {
+    ElMessage.warning(`核验码：${code}`)
+  }
 }
 
 async function reject(row) {
@@ -282,5 +324,19 @@ onMounted(() => {
   color: #1d4ed8;
   font-weight: 600;
   letter-spacing: 1px;
+}
+
+.code-dialog {
+  text-align: center;
+}
+
+.code-dialog .verify-code-box {
+  margin: 16px 0 22px;
+}
+
+.code-dialog-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
 }
 </style>
