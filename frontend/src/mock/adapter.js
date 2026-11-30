@@ -562,7 +562,7 @@ function generateVerifyCode(d, id, user) {
 /* --------------------------- 门岗 --------------------------- */
 
 function checkin(d, body, user) {
-  const deny = needRole(user, [ROLE.AUDITOR, ROLE.ADMIN])
+  const deny = needRole(user, [ROLE.ADMIN])
   if (deny) return deny
   const code = String(body.verifyCode || '').trim()
   if (!/^\d{6}$/.test(code)) return bad(400, 'VERIFY_CODE_INVALID')
@@ -597,7 +597,7 @@ function checkin(d, body, user) {
 }
 
 function checkout(d, body, user) {
-  const deny = needRole(user, [ROLE.AUDITOR, ROLE.ADMIN])
+  const deny = needRole(user, [ROLE.ADMIN])
   if (deny) return deny
   const applyId = Number(body.applyId)
   const apply = d.applies.find((a) => a.id === applyId)
@@ -621,7 +621,7 @@ function checkout(d, body, user) {
 }
 
 function listRecords(d, params, user) {
-  const deny = needRole(user, [ROLE.AUDITOR, ROLE.ADMIN])
+  const deny = needRole(user, [ROLE.ADMIN])
   if (deny) return deny
   const list = scopeRecords(d, user)
     .map((r) => {

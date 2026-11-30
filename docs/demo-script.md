@@ -20,7 +20,7 @@ kubectl get ingress -n enterprise-g12
 | 时段 | 画面 / 命令 | 讲稿要点 | 对应证据 |
 |---|---|---|---|
 | 0:00–0:30 集群概览 | 终端执行 `kubectl get pods,svc,pvc,hpa -n enterprise-g12`，再 `kubectl get ingress` | 单节点 k3s 跑起整套：前端、后端两副本、MySQL；Service 集群内互通；MySQL 用 RWO PVC 持久化；后端挂 HPA，目标 CPU 60%；Ingress 按域名 `g12.course.local` 路由到前端 | `evidence/03-k8s-deploy/05-get-all.md`、`09-ingress-route.md`、`03-pvc-bound.md` |
-| 0:30–1:00 登录与角色边界 | 浏览器 `admin` 登录，看审核列表与统计总览；切到 `auditor01` 只显示本部门单 | 三种角色：员工发起/取消本人预约，审核员本部门审核与门岗核验，管理员管用户部门与全局统计；菜单隐藏只是体验，路由守卫 + 后端 `@RequireRole` + 部门校验才是边界；跨部门访问返回 403 | `evidence/business-flow/03-dept-scope-403.md`、PPT 第 3 页 |
+| 0:30–1:00 登录与角色边界 | 浏览器 `admin` 登录，看审核列表与统计总览；切到 `auditor01` 只显示本部门单 | 三种角色：员工发起/取消本人预约，审核员只做本部门审批与核验码生成，门岗核验与全局统计归管理员；菜单隐藏只是体验，路由守卫 + 后端 `@RequireRole` + 部门校验才是边界；跨部门访问返回 403 | `evidence/business-flow/03-dept-scope-403.md`、PPT 第 3 页 |
 | 1:00–1:40 业务主流程 | 按 员工提交 → 审核通过 → 生成核验码 → 凭码入场 → 登记离场 走一条单；页面状态 0→1→2→3→4 | 预约状态机受控：`approve` 只做 0→1，核验码单独 1→2；非法流转后端返回 400 `STATE_NOT_ALLOWED`；每次变更同事务写 `biz_status_change_log` + `apply_process_record` | `evidence/business-flow/01-employee-submit` … `05-gate-checkout`；`docs/business-flow-record.md` |
 | 1:40–2:00 运维与证据收口 | 切到终端或直接指证据目录：发布 v1→v2、异常发布回滚、手动扩缩容、HPA、F2 故障复盘 | 镜像多阶段构建；后端 v1→v2 用 `kubectl set image` + `rollout` 观察；异常发布后 `rollout undo` 回滚；HPA 压测观察扩容；F2（Service selector 与 Pod 标签不一致、Endpoints 为空）已按七段复盘结案 | `evidence/05-release-rollback/`、`06-hpa/`、`07-incident/` |
 

@@ -36,7 +36,7 @@ npm run preview
 | MyApplies | `/apply/mine` | EMPLOYEE | `GET /applies/mine`、`GET /applies/{id}`、`PUT /applies/{id}/cancel` |
 | AuditList | `/audit/list` | AUDITOR/ADMIN | `GET /applies/pending`、`PUT approve/reject`、`GET /applies` |
 | AuditDetail | `/audit/{id}` | AUDITOR/ADMIN | `GET /applies/{id}`、approve、reject、`PUT /applies/{id}/verify-code` |
-| GateCheck | `/gate` | AUDITOR/ADMIN | `POST /records/checkin`、`POST /records/checkout`、`GET /records` |
+| GateCheck | `/gate` | ADMIN | `POST /records/checkin`、`POST /records/checkout`、`GET /records` |
 | AdminUsers | `/admin/users` | ADMIN | `/users` CRUD + `/departments` |
 | AdminDepts | `/admin/depts` | ADMIN | `/departments` CRUD |
 | StatsDashboard | `/stats` | AUDITOR/ADMIN | `/stats/overview`、`/stats/trend`、`/stats/department` |

@@ -7,9 +7,9 @@
 
 | 能力 | 页面 | 后端接口 | 角色 |
 |---|---|---|---|
-| 门岗核验入场 | `/gate` | `POST /api/records/checkin` | ADMIN、AUDITOR |
-| 登记离场 | `/gate` | `POST /api/records/checkout` | ADMIN、AUDITOR |
-| 到访记录查询 | `/gate` 列表 | `GET /api/records` | ADMIN、AUDITOR |
+| 门岗核验入场 | `/gate` | `POST /api/records/checkin` | 仅 ADMIN |
+| 登记离场 | `/gate` | `POST /api/records/checkout` | 仅 ADMIN |
+| 到访记录查询 | `/gate` 列表 | `GET /api/records` | 仅 ADMIN |
 | 总览卡片 | `/stats` | `GET /api/stats/overview` | ADMIN、AUDITOR |
 | 趋势图 | `/stats` | `GET /api/stats/trend?days=7\|14\|30` | ADMIN、AUDITOR |
 | 部门明细 | `/stats` | `GET /api/stats/department` | 仅 ADMIN |
@@ -23,7 +23,8 @@
 
 - 入场：`verifyCode` 为 6 位数字，必须命中「status=2」且未过期的预约单；成功后写 `visitor_record.checkin_time`。
 - 离场：按 `applyId` 找「status=3 且未离场」的记录，写 `checkout_time`，`stay_minutes` 由后端按两个时间戳相减得出（前端不参与计算）。
-- 部门口径：AUDITOR 只能操作/查看本部门访客，越权由后端拦截返回 403，前端由 axios 拦截器统一提示。
+- 门岗口径：入离场登记与到访记录仅 ADMIN 可操作，全局口径；AUDITOR 调用 `/records` 接口由后端拦截返回 403。
+- 统计口径：AUDITOR 看本部门数据，ADMIN 看全局与部门明细；越权由后端拦截返回 403，前端由 axios 拦截器统一提示。
 
 ## 3. 联调步骤（三种环境通用）
 

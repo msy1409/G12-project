@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/records")
 @RequiredArgsConstructor
-@RequireRole({RoleConstant.AUDITOR, RoleConstant.ADMIN})
+@RequireRole({RoleConstant.ADMIN})
 public class RecordController {
 
     private final RecordService recordService;

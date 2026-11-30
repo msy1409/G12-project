@@ -50,7 +50,7 @@ const routes = [
         path: 'gate',
         name: 'GateCheck',
         component: () => import('@/views/GateCheck.vue'),
-        meta: { roles: ['AUDITOR', 'ADMIN'], title: '门岗核验' }
+        meta: { roles: ['ADMIN'], title: '门岗核验' }
       },
       {
         // 模块一：用户管理，仅 ADMIN；后端 UserController 再做一次角色校验

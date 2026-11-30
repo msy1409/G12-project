@@ -15,7 +15,7 @@ public interface VisitorRecordMapper extends BaseMapper<VisitorRecord> {
     String BASE_COLS = """
             r.id, r.apply_id AS applyId, a.apply_no AS applyNo, a.visitor_name AS visitorName,
             d.dept_name AS deptName, r.gate, r.checkin_time AS checkinTime, r.checkout_time AS checkoutTime,
-            TIMESTAMPDIFF(MINUTE, r.checkin_time, r.checkout_time) AS stayMinutes
+            TIMESTAMPDIFF(MINUTE, r.checkin_time, r.checkout_time) AS stayMinutes, a.status AS status
             """;
 
     @Select("SELECT " + BASE_COLS + """

@@ -56,7 +56,7 @@
 
         <div class="quick-actions">
           <el-button type="primary" plain @click="router.push('/audit/list')">去处理待审核</el-button>
-          <el-button plain @click="router.push('/gate')">去门岗核验</el-button>
+          <el-button v-if="isAdmin" plain @click="router.push('/gate')">去门岗核验</el-button>
         </div>
 
         <div class="mini-metrics">

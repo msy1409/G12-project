@@ -28,8 +28,8 @@
               <el-button type="danger" plain @click="reject">驳回</el-button>
             </template>
             <el-button v-if="detail.status === 1" type="primary" @click="generateCode">生成核验码</el-button>
-            <el-button v-if="detail.status === 2" @click="goGate('code')">去门岗核验</el-button>
-            <el-button v-if="detail.status === 3" @click="goGate('out')">登记离场</el-button>
+            <el-button v-if="detail.status === 2 && isAdmin" @click="goGate('code')">去门岗核验</el-button>
+            <el-button v-if="detail.status === 3 && isAdmin" @click="goGate('out')">登记离场</el-button>
           </div>
         </div>
 
@@ -175,10 +175,13 @@ import PageHeader from '@/components/PageHeader.vue'
 import StatusTag from '@/components/StatusTag.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { applyApi, auditApi } from '@/api'
-import { ACTION_LABEL, ROLE_LABEL, STATUS } from '@/constants'
+import { ACTION_LABEL, ROLE_LABEL, ROLES, STATUS } from '@/constants'
+import { useUserStore } from '@/stores/user'
 
 const route = useRoute()
 const router = useRouter()
+const store = useUserStore()
+const isAdmin = computed(() => store.role === ROLES.ADMIN)
 
 const loading = ref(false)
 const detail = ref(null)

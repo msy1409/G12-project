@@ -1,6 +1,6 @@
 <template>
   <div class="page">
-    <PageHeader title="门岗核验" description="凭 6 位核验码登记入场（2→3），按预约单登记离场（3→4）；审核员只能核验本部门访客。">
+    <PageHeader title="门岗核验" description="管理员凭 6 位核验码登记入场（2→3），按预约单登记离场（3→4）。">
       <template #actions>
         <el-button :loading="recordsLoading" @click="loadRecords">刷新记录</el-button>
       </template>
@@ -199,7 +199,7 @@ import { formatMinutes } from '@/utils/date'
  *   POST /api/records/checkout  { applyId, gate }     登记离场
  *   GET  /api/records          分页查看到访记录（日期/关键字/部门过滤）
  *
- * 权限：管理员可核验全部访客；审核员仅限本部门（后端校验，越权返回 403）。
+ * 权限：仅管理员可访问门岗核验，后端 RecordController 做角色校验。
  */
 const route = useRoute()
 const store = useUserStore()

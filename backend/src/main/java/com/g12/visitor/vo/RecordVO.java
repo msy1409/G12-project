@@ -19,4 +19,5 @@ public class RecordVO {
     private LocalDateTime checkinTime;
     private LocalDateTime checkoutTime;
     private Long stayMinutes;
+    private Integer status;
 }

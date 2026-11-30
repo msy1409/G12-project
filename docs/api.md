@@ -368,9 +368,9 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 
 ## 7. 到访登记 `records`（3 个）
 
-> 门岗由 AUDITOR 轮值或 ADMIN 操作。AUDITOR 只能核验本部门的单。
+> 门岗核验仅 ADMIN 操作，全局口径；AUDITOR 不参与入离场登记，越权调用返回 403。
 
-### 7.1 POST `/records/checkin`　[AUDITOR, ADMIN]
+### 7.1 POST `/records/checkin`　[ADMIN]
 
 访客到场，凭核验码登记入场。
 
@@ -378,7 +378,7 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 { "verifyCode": "483920", "gate": "东门-01" }
 ```
 
-服务端校验：`status=2` → 码匹配 → 部门权限 → `INSERT visitor_record(checkin_time=now)` → `transit(2→3, action=CHECKIN)`。
+服务端校验：`status=2` → 码匹配 → `INSERT visitor_record(checkin_time=now)` → `transit(2→3, action=CHECKIN)`。
 
 ```json
 { "code": 200, "data": { "recordId": 55, "applyId": 101, "visitorName": "陈七",
@@ -387,7 +387,7 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 
 错误：`400 VERIFY_CODE_INVALID`（码错或已用）、`400 STATE_NOT_ALLOWED`（不是 2）、`409 DUPLICATE_CHECKIN`。
 
-### 7.2 POST `/records/checkout`　[AUDITOR, ADMIN]
+### 7.2 POST `/records/checkout`　[ADMIN]
 
 ```json
 { "applyId": 101, "gate": "东门-01" }
@@ -404,7 +404,7 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 
 错误：`400 NOT_CHECKED_IN`、`400 STATE_NOT_ALLOWED`。
 
-### 7.3 GET `/records`　[AUDITOR, ADMIN]
+### 7.3 GET `/records`　[ADMIN]
 
 到访记录查询。参数：`date`（yyyy-MM-dd，按 `checkin_time` 过滤）、`deptId`、`keyword`、`page`、`size`
 
@@ -489,7 +489,7 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 | MyApplies | `/apply/mine` | EMPLOYEE | 5.2 我的、5.3 详情、5.4 取消 |
 | AuditList | `/audit/list` | AUDITOR/ADMIN | 6.1 待审核、6.2 approve、6.3 reject |
 | AuditDetail | `/audit/:id` | AUDITOR/ADMIN | 5.3 详情、6.2、6.3、6.4 verify-code、6.5 记录 |
-| GateCheck | `/gate` | AUDITOR/ADMIN | 7.1 checkin、7.2 checkout、7.3 records |
+| GateCheck | `/gate` | ADMIN | 7.1 checkin、7.2 checkout、7.3 records |
 | AdminUsers | `/admin/users` | ADMIN | 3.1–3.5、4.1 部门下拉 |
 | AdminDepts | `/admin/depts` | ADMIN | 4.1–4.4 |
 | StatsDashboard | `/stats` | AUDITOR/ADMIN | 8.1 overview、8.2 trend、8.3 department |

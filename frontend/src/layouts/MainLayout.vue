@@ -131,7 +131,6 @@ const menus = computed(() => {
   if (role === ROLES.AUDITOR) {
     return [
       { path: '/audit/list', label: '审核管理', icon: ICONS.audit, badge: true },
-      { path: '/gate', label: '门岗核验', icon: ICONS.gate },
       { path: '/stats', label: '数据统计', icon: ICONS.stats }
     ]
   }
