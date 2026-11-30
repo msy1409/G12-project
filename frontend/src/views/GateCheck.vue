@@ -71,12 +71,12 @@
         <div class="field-col">
           <el-input
             v-model="checkoutForm.applyId"
-            placeholder="预约单 ID，例如 101"
+            placeholder="预约单 ID 或单号，如 27 / AP20261130000027"
             class="apply-id-input"
-            @input="onlyNumber"
+            @input="sanitizeKey"
             @keyup.enter="doCheckout"
           >
-            <template #prefix><span class="prefix-text">预约 ID</span></template>
+            <template #prefix><span class="prefix-text">预约编号</span></template>
           </el-input>
 
           <el-select v-model="checkoutForm.gate" filterable allow-create default-first-option placeholder="选择门岗" style="width: 100%">
@@ -105,7 +105,7 @@
               @click="checkoutForm.applyId = String(item.id)"
             >
               <span>{{ item.visitorName }}</span>
-              <strong class="mono">#{{ item.id }}</strong>
+              <strong class="mono">#{{ item.id }} {{ item.applyNo }}</strong>
             </button>
           </div>
         </div>
@@ -240,9 +240,9 @@ function onlyDigits(value) {
   checkinForm.verifyCode = String(value || '').replace(/\D/g, '').slice(0, 6)
 }
 
-// 预约单 ID 只允许数字
-function onlyNumber(value) {
-  checkoutForm.applyId = String(value || '').replace(/\D/g, '')
+// 预约编号只保留字母数字，单号统一大写（AP 前缀）
+function sanitizeKey(value) {
+  checkoutForm.applyId = String(value || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase()
 }
 
 // 入场：前端先做 6 位格式校验，真正的状态/部门校验由后端做（返回 4xx 由拦截器提示）
@@ -267,15 +267,29 @@ async function doCheckin() {
 }
 
 // 离场：只有 status=3 且存在未离场记录的预约单才能登记，停留时长由后端按时间戳相减得出
+// 录入支持两种：纯数字短 ID 直接用；AP 单号（或长数字）按关键字反查在场预约单
+async function resolveApplyId(raw) {
+  if (/^\d+$/.test(raw) && raw.length < 10) return Number(raw)
+  const res = await auditApi.list({ keyword: raw, status: 3, page: 1, size: 10 })
+  const hits = res.list || []
+  const exact = hits.find((x) => x.applyNo && x.applyNo.toUpperCase() === raw) || hits[0]
+  return exact ? exact.id : null
+}
+
 async function doCheckout() {
   if (checkoutLoading.value) return
-  const applyId = Number(checkoutForm.applyId)
-  if (!applyId) {
-    ElMessage.warning('请输入预约单 ID')
+  const raw = checkoutForm.applyId.trim()
+  if (!raw) {
+    ElMessage.warning('请输入预约单 ID 或预约单号')
     return
   }
   checkoutLoading.value = true
   try {
+    const applyId = await resolveApplyId(raw)
+    if (!applyId) {
+      ElMessage.warning('未找到该在场预约单，请核对编号')
+      return
+    }
     const data = await recordApi.checkout({ applyId, gate: checkoutForm.gate })
     checkoutResult.value = data
     checkoutForm.applyId = ''

@@ -105,8 +105,8 @@ const APPLY_SEED = [
   { visitorName: '吴敏', visitorPhone: '13800000008', visitorCompany: '星辰教育', deptId: 2, hostName: '林小雨', visitReason: '招聘合作', day: 0, hour: 15, duration: 120, status: 3, verifyCode: '463981', createBy: 10, created: -1 },
   { visitorName: '徐磊', visitorPhone: '13800000009', visitorCompany: '金桥贸易', deptId: 3, hostName: '黄小峰', visitReason: '财务对账', day: 1, hour: 10, duration: 120, status: 2, verifyCode: '827350', createBy: 11, created: -1 },
   { visitorName: '孙娜', visitorPhone: '13800000010', visitorCompany: '云图设计', deptId: 1, hostName: '周小云', visitReason: '方案汇报', day: 1, hour: 14, duration: 120, status: 2, verifyCode: '319746', createBy: 12, created: -1 },
-  { visitorName: '马超', visitorPhone: '13800000011', visitorCompany: '锐达科技', deptId: 4, hostName: '刘洋', visitReason: '需求沟通', day: 2, hour: 9, duration: 120, status: 1, verifyCode: null, createBy: 5, created: -1 },
-  { visitorName: '朱婷', visitorPhone: '13800000012', visitorCompany: '海通咨询', deptId: 5, hostName: '陈静', visitReason: '市场分析', day: 2, hour: 14, duration: 120, status: 1, verifyCode: null, createBy: 7, created: -1 },
+  { visitorName: '马超', visitorPhone: '13800000011', visitorCompany: '锐达科技', deptId: 4, hostName: '刘洋', visitReason: '需求沟通', day: 2, hour: 9, duration: 120, status: 2, verifyCode: '382910', createBy: 5, created: -1 },
+  { visitorName: '朱婷', visitorPhone: '13800000012', visitorCompany: '海通咨询', deptId: 5, hostName: '陈静', visitReason: '市场分析', day: 2, hour: 14, duration: 120, status: 2, verifyCode: '574208', createBy: 7, created: -1 },
   { visitorName: '胡军', visitorPhone: '13800000013', visitorCompany: '远景能源', deptId: 6, hostName: '赵磊', visitReason: '商务拜访', day: 3, hour: 10, duration: 120, status: 0, verifyCode: null, createBy: 9, created: 0 },
   { visitorName: '郭静', visitorPhone: '13800000014', visitorCompany: '明德律所', deptId: 4, hostName: '刘洋', visitReason: '合同评审', day: 2, hour: 9, duration: 120, status: 9, verifyCode: null, createBy: 5, created: 0 }
 ]
@@ -204,11 +204,8 @@ function buildSeed() {
     const approveTime = fmt(addMinutes(createDate, 120))
     const verifyTime = fmt(addMinutes(createDate, 240))
 
-    if ([1, 2, 3, 4].includes(seed.status)) {
-      push('APPROVE', 0, 1, auditor, '同意来访', approveTime)
-    }
     if ([2, 3, 4].includes(seed.status)) {
-      push('VERIFY_CODE', 1, 2, auditor, `生成核验码 ${seed.verifyCode}`, verifyTime)
+      push('APPROVE', 0, 2, auditor, `审核通过并生成核验码 ${seed.verifyCode}`, approveTime)
     }
     if ([3, 4].includes(seed.status)) {
       push('CHECKIN', 2, 3, auditor, `${gate} 入场`, visitTime)

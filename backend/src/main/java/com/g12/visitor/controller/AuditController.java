@@ -46,19 +46,13 @@ public class AuditController {
     }
 
     @PutMapping("/{id}/approve")
-    public Result<Void> approve(@PathVariable Long id, @RequestBody(required = false) RemarkDTO dto) {
-        auditService.approve(id, dto == null ? null : dto.pick());
-        return Result.ok();
+    public Result<Map<String, String>> approve(@PathVariable Long id, @RequestBody(required = false) RemarkDTO dto) {
+        return Result.ok(Map.of("verifyCode", auditService.approve(id, dto == null ? null : dto.pick())));
     }
 
     @PutMapping("/{id}/reject")
     public Result<Void> reject(@PathVariable Long id, @Valid @RequestBody RejectDTO dto) {
         auditService.reject(id, dto.getReason());
         return Result.ok();
-    }
-
-    @PutMapping("/{id}/verify-code")
-    public Result<Map<String, String>> verifyCode(@PathVariable Long id) {
-        return Result.ok(Map.of("verifyCode", auditService.verifyCode(id)));
     }
 }

@@ -54,7 +54,6 @@ export const auditApi = {
   pending: (params) => request.get('/applies/pending', { params }),
   approve: (id, data) => request.put(`/applies/${id}/approve`, data || {}),
   reject: (id, data) => request.put(`/applies/${id}/reject`, data),
-  verifyCode: (id) => request.put(`/applies/${id}/verify-code`),
   list: (params) => request.get('/applies', { params })
 }
 

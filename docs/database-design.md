@@ -98,8 +98,8 @@ erDiagram
 | `visit_reason` | VARCHAR(255) | 是 | NULL | 来访事由 |
 | `visit_time` | DATETIME | 否 | — | 预计到访时间 |
 | `leave_time` | DATETIME | 是 | NULL | 预计离开时间 |
-| `verify_code` | VARCHAR(6) | 是 | NULL | 6 位核验码，状态 2 时生成 |
-| `status` | TINYINT | 否 | 0 | 0 待审核 / 1 审核通过 / 2 待到访 / 3 已到访 / 4 已离开 / 9 驳回或取消 |
+| `verify_code` | VARCHAR(6) | 是 | NULL | 6 位核验码，审批通过（进入状态 2）时生成 |
+| `status` | TINYINT | 否 | 0 | 0 待审核 / 1 审核通过（历史遗留）/ 2 待到访 / 3 已到访 / 4 已离开 / 5 超时未到访 / 9 驳回或取消 |
 | `create_by` | BIGINT UNSIGNED | 否 | — | 预约发起人（员工），外键 |
 | `create_time` | DATETIME | 否 | CURRENT_TIMESTAMP | 创建时间 |
 | `update_time` | DATETIME | 否 | CURRENT_TIMESTAMP ON UPDATE | 更新时间 |
@@ -140,7 +140,7 @@ erDiagram
 |---|---|---|---|---|
 | `id` | BIGINT UNSIGNED | 否 | AUTO_INCREMENT | 主键 |
 | `apply_id` | BIGINT UNSIGNED | 否 | — | 关联预约单，外键 |
-| `action` | VARCHAR(32) | 否 | — | `CREATE`/`APPROVE`/`REJECT`/`VERIFY_CODE`/`CHECKIN`/`CHECKOUT`/`CANCEL` |
+| `action` | VARCHAR(32) | 否 | — | `CREATE`/`APPROVE`/`REJECT`/`CHECKIN`/`CHECKOUT`/`CANCEL`/`TIMEOUT`/`NO_SHOW`（`VERIFY_CODE` 仅历史日志保留） |
 | `operator_id` | BIGINT UNSIGNED | 否 | — | 操作人 ID |
 | `operator_name` | VARCHAR(32) | 否 | — | 操作人姓名（冗余，防用户改名后无法追溯） |
 | `operator_role` | VARCHAR(20) | 否 | — | 操作人角色，记录操作时的角色 |
@@ -176,31 +176,32 @@ erDiagram
 | 值 | 名称 | 含义 | 触发动作 |
 |---|---|---|---|
 | 0 | 待审核 | 员工提交后 | `CREATE` |
-| 1 | 审核通过 | 审核员通过，等待生成核验码 | `APPROVE` |
-| 2 | 待到访 | 已生成核验码，等待访客到场 | `VERIFY_CODE` |
+| 1 | 审核通过 | 历史遗留状态，新流程不再进入（仅旧数据可能存在） | 旧 `APPROVE` |
+| 2 | 待到访 | 审批通过、核验码已生成，等待访客到场 | `APPROVE` |
 | 3 | 已到访 | 门卫核验码通过并登记入场 | `CHECKIN` |
 | 4 | 已离开 | 离场登记完成 | `CHECKOUT` |
-| 9 | 驳回/取消 | 异常终态 | `REJECT` / `CANCEL` |
+| 5 | 超时未到访 | 待到访超过预约离场时间仍未入场，定时任务标记 | `NO_SHOW` |
+| 9 | 驳回/取消 | 异常终态 | `REJECT` / `CANCEL` / `TIMEOUT` |
 
 **允许流转表**（不在表内的转移一律 `400 STATE_NOT_ALLOWED`）：
 
-| from \ to | 1 | 2 | 3 | 4 | 9 |
+| from \ to | 2 | 3 | 4 | 5 | 9 |
 |---|---|---|---|---|---|
-| 0 待审核 | ✅ | — | — | — | ✅ |
-| 1 审核通过 | — | ✅ | — | — | ✅ |
-| 2 待到访 | — | — | ✅ | — | ✅（取消） |
-| 3 已到访 | — | — | — | ✅ | — |
+| 0 待审核 | ✅（approve 出码） | — | — | — | ✅（reject / cancel / TIMEOUT） |
+| 2 待到访 | — | ✅ | — | ✅（NO_SHOW） | ✅（取消） |
+| 3 已到访 | — | — | ✅ | — | — |
 | 4 已离开 | — | — | — | — | — |
+| 5 超时未到访 | — | — | — | — | — |
 | 9 驳回/取消 | — | — | — | — | — |
 
-> 表里 `2 → 9` 是「访客未按约到访，取消」的场景；`3 → 9`、`4 → 9` 不允许，人已经来了不能倒回去。
+> 表里 `2 → 9` 是「访客未按约到访，取消」的场景；`3 → 9`、`4 → 9` 不允许，人已经来了不能倒回去。`1` 为历史遗留状态，只可取消到 `9`，不再作为新流程入口。
 
 ### 4.2 角色 `sys_user.role`
 
 | 值 | 名称 | 权限边界 |
 |---|---|---|
 | `EMPLOYEE` | 员工 | 新建预约、查看本人预约、取消本人预约；不能审核、不能管人 |
-| `AUDITOR` | 审核员 | 只看本部门预约、审核本部门预约、生成本部门核验码；不参与门岗入离场核验，不能管用户/部门 |
+| `AUDITOR` | 审核员 | 只看本部门预约、审批本部门预约（通过即出核验码）；不参与门岗入离场核验，不能管用户/部门 |
 | `ADMIN` | 管理员 | 全部权限：用户、部门、全部预约、门卫核验、全局统计、强制状态操作 |
 
 ### 4.3 动作码 `action`
@@ -208,12 +209,14 @@ erDiagram
 | 值 | 含义 | 写处理记录 | 写状态审计 |
 |---|---|---|---|
 | `CREATE` | 提交预约 | ✅ | ✅（0←∅） |
-| `APPROVE` | 审核通过 | ✅ | ✅（0→1） |
+| `APPROVE` | 审核通过并生成核验码 | ✅ | ✅（0→2） |
 | `REJECT` | 驳回 | ✅ | ✅（0→9） |
-| `VERIFY_CODE` | 生成核验码并流转 | ✅ | ✅（1→2） |
 | `CHECKIN` | 入场核验 | ✅ | ✅（2→3） |
 | `CHECKOUT` | 离场登记 | ✅ | ✅（3→4） |
-| `CANCEL` | 取消预约 | ✅ | ✅（0/1/2→9） |
+| `CANCEL` | 取消预约 | ✅ | ✅（0/2→9） |
+| `TIMEOUT` | 待审核超时，系统自动取消 | ✅ | ✅（0→9） |
+| `NO_SHOW` | 待到访超时未入场，系统标记 | ✅ | ✅（2→5） |
+| `VERIFY_CODE` | 旧版手动发码（仅历史日志保留，新流程已并入 `APPROVE`） | 历史 | 历史（1→2） |
 
 ---
 
@@ -234,7 +237,7 @@ erDiagram
 `database/seed.sql` 必须满足：
 
 - 每张主表 ≥ 10 条：`sys_department` 10 条、`sys_user` 12 条（含 3 角色）、`visitor_apply` 14 条、`visitor_record` 10 条、`apply_process_record` 52 条、`biz_status_change_log` 52 条。
-- `visitor_apply` 覆盖 0/1/2/3/4/9 全部状态，且每种状态 ≥ 1 条；因到访记录与预约一对一，状态 3/4 合计必须 ≥ 10 条，故预约取 14 条（4:4 / 3:6 / 2:1 / 1:1 / 0:1 / 9:1）。
+- `visitor_apply` 覆盖 0/2/3/4/5/9 主要状态，且每种状态 ≥1 条；因到访记录与预约一对一，状态 3/4 合计必须 ≥10 条，故预约取 14 条（4:4 / 3:6 / 2:2 / 0:1 / 9:1）。
 - `visitor_record` 含已离场（`checkout_time` 非空）与仍在场（`checkout_time` 为 NULL）两种。
 - 所有用户密码统一 `BCrypt("123456")` 的密文。
 - 种子数据的 `create_time` 分布在本月内，保证统计接口有数据可算。

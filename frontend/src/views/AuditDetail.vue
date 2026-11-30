@@ -1,6 +1,6 @@
 <template>
   <div class="page" v-loading="loading">
-    <PageHeader :title="detail ? `预约 ${detail.applyNo}` : '预约详情'" description="查看访客信息、处理记录与状态审计，并完成审核、驳回或生成核验码。">
+    <PageHeader :title="detail ? `预约 ${detail.applyNo}` : '预约详情'" description="查看访客信息、处理记录与状态审计，并完成审核通过或驳回。">
       <template #actions>
         <el-button @click="router.push('/audit/list')">返回列表</el-button>
       </template>
@@ -27,9 +27,8 @@
               <el-button type="success" @click="approve">审核通过</el-button>
               <el-button type="danger" plain @click="reject">驳回</el-button>
             </template>
-            <el-button v-if="detail.status === 1" type="primary" @click="generateCode">生成核验码</el-button>
             <SmsNotifyButton
-              v-if="detail.status === 1 || detail.status === 2"
+              v-if="detail.status === 2"
               plain
               :visitor-name="detail.visitorName"
               :phone="detail.visitorPhone"
@@ -51,8 +50,7 @@
         <div class="steps">
           <el-steps :active="activeStep" finish-status="success" align-center>
             <el-step title="提交预约" description="状态 0" />
-            <el-step title="审核通过" description="状态 1" />
-            <el-step title="待到访" description="状态 2" />
+            <el-step title="通过并发码" description="状态 2" />
             <el-step title="已到访" description="状态 3" />
             <el-step title="已离开" description="状态 4" />
           </el-steps>
@@ -215,17 +213,15 @@ const ACTION_COLORS = {
 const activeStep = computed(() => {
   const status = detail.value?.status
   if (status === 0) return 1
-  if (status === 1) return 2
-  if (status === 2) return 3
-  if (status === 3) return 4
-  if (status === 4) return 5
+  if (status === 1 || status === 2) return 2
+  if (status === 3) return 3
+  if (status === 4) return 4
   return 0
 })
 
 const codeHint = computed(() => {
   const status = detail.value?.status
-  if (status === 0) return '预约还在待审核，审核通过后才能生成核验码。'
-  if (status === 1) return '审核已通过，点右上角「生成核验码」完成 1→2。'
+  if (status === 0) return '预约还在待审核，审核通过后自动生成核验码。'
   if (status === 9) return '预约已驳回或取消，不会生成核验码。'
   return '该预约没有可用的核验码。'
 })
@@ -258,12 +254,13 @@ async function load() {
 async function approve() {
   const confirmed = await confirmRef.value.open({
     title: '审核通过',
-    message: `确认通过预约 ${detail.value.applyNo}（访客 ${detail.value.visitorName}）吗？通过后状态 0→1，还需再生成核验码。`,
+    message: `确认通过预约 ${detail.value.applyNo}（访客 ${detail.value.visitorName}）吗？通过后自动生成 6 位核验码。`,
     confirmText: '通过'
   })
   if (!confirmed) return
-  await auditApi.approve(detail.value.id, { remark: '同意来访' })
-  ElMessage.success('已审核通过，接下来请生成核验码')
+  const data = await auditApi.approve(detail.value.id, { remark: '同意来访' })
+  latestCode.value = data.verifyCode
+  codeDialogVisible.value = true
   await load()
 }
 
@@ -288,20 +285,6 @@ async function reject() {
   }
   await auditApi.reject(detail.value.id, { reason })
   ElMessage.success('已驳回该预约')
-  await load()
-}
-
-async function generateCode() {
-  const confirmed = await confirmRef.value.open({
-    title: '生成核验码',
-    message: `将为预约 ${detail.value.applyNo} 生成 6 位数字核验码，状态 1→2。同一预约只能生成一次。`,
-    confirmText: '生成'
-  })
-  if (!confirmed) return
-  const data = await auditApi.verifyCode(detail.value.id)
-  latestCode.value = data.verifyCode
-  codeDialogVisible.value = true
-  ElMessage.success('核验码生成成功')
   await load()
 }
 

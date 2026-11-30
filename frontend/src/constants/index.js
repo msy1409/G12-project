@@ -22,13 +22,14 @@ export const ROLE_TAG_TYPE = {
   ADMIN: 'danger'
 }
 
-// 0 待审核 / 1 审核通过 / 2 待到访 / 3 已到访 / 4 已离开 / 9 驳回或取消
+// 0 待审核 / 1 审核通过（历史遗留）/ 2 待到访 / 3 已到访 / 4 已离开 / 5 超时未到访 / 9 驳回或取消
 export const STATUS = {
   0: { label: '待审核', type: 'warning', color: '#d97706', bg: '#fef3c7' },
   1: { label: '审核通过', type: 'primary', color: '#2563eb', bg: '#dbeafe' },
   2: { label: '待到访', type: 'success', color: '#059669', bg: '#d1fae5' },
   3: { label: '已到访', type: 'warning', color: '#b45309', bg: '#fde68a' },
   4: { label: '已离开', type: 'info', color: '#475569', bg: '#e2e8f0' },
+  5: { label: '超时未到访', type: 'danger', color: '#dc2626', bg: '#fee2e2' },
   9: { label: '驳回/取消', type: 'danger', color: '#dc2626', bg: '#fee2e2' }
 }
 
@@ -44,7 +45,9 @@ export const ACTION_LABEL = {
   VERIFY_CODE: '生成核验码',
   CHECKIN: '入场核验',
   CHECKOUT: '离场登记',
-  CANCEL: '取消预约'
+  CANCEL: '取消预约',
+  TIMEOUT: '超时自动取消',
+  NO_SHOW: '超时未到访'
 }
 
 export const GATE_OPTIONS = ['东门-01', '东门-02', '南门-01', '南门-02', '北门-01']

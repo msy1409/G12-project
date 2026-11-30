@@ -23,7 +23,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: g12-api:v3
+          image: g12-api:v4
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

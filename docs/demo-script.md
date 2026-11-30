@@ -20,8 +20,8 @@ kubectl get ingress -n enterprise-g12
 | 时段 | 画面 / 命令 | 讲稿要点 | 对应证据 |
 |---|---|---|---|
 | 0:00–0:30 集群概览 | 终端执行 `kubectl get pods,svc,pvc,hpa -n enterprise-g12`，再 `kubectl get ingress` | 单节点 k3s 跑起整套：前端、后端两副本、MySQL；Service 集群内互通；MySQL 用 RWO PVC 持久化；后端挂 HPA，目标 CPU 60%；Ingress 按域名 `g12.course.local` 路由到前端 | `evidence/03-k8s-deploy/05-get-all.md`、`09-ingress-route.md`、`03-pvc-bound.md` |
-| 0:30–1:00 登录与角色边界 | 浏览器 `admin` 登录，看审核列表与统计总览；切到 `auditor01` 只显示本部门单 | 三种角色：员工发起/取消本人预约，审核员只做本部门审批与核验码生成，门岗核验与全局统计归管理员；菜单隐藏只是体验，路由守卫 + 后端 `@RequireRole` + 部门校验才是边界；跨部门访问返回 403 | `evidence/business-flow/03-dept-scope-403.md`、PPT 第 3 页 |
-| 1:00–1:40 业务主流程 | 按 员工提交 → 审核通过 → 生成核验码 → 凭码入场 → 登记离场 走一条单；页面状态 0→1→2→3→4 | 预约状态机受控：`approve` 只做 0→1，核验码单独 1→2；非法流转后端返回 400 `STATE_NOT_ALLOWED`；每次变更同事务写 `biz_status_change_log` + `apply_process_record` | `evidence/business-flow/01-employee-submit` … `05-gate-checkout`；`docs/business-flow-record.md` |
+| 0:30–1:00 登录与角色边界 | 浏览器 `admin` 登录，看审核列表与统计总览；切到 `auditor01` 只显示本部门单 | 三种角色：员工发起/取消本人预约，审核员只做本部门审批（通过即出核验码），门岗核验与全局统计归管理员；菜单隐藏只是体验，路由守卫 + 后端 `@RequireRole` + 部门校验才是边界；跨部门访问返回 403 | `evidence/business-flow/03-dept-scope-403.md`、PPT 第 3 页 |
+| 1:00–1:40 业务主流程 | 按 员工提交 → 审核通过即出码 → 凭码入场 → 登记离场 走一条单；页面状态 0→2→3→4 | 预约状态机受控：`approve` 校验 0 后生成核验码并 0→2；非法流转后端返回 400 `STATE_NOT_ALLOWED`；每次变更同事务写 `biz_status_change_log` + `apply_process_record`；超时单由定时任务自动收口 | `evidence/business-flow/01-employee-submit` … `05-gate-checkout`；`docs/business-flow-record.md` |
 | 1:40–2:00 运维与证据收口 | 切到终端或直接指证据目录：发布 v1→v2、异常发布回滚、手动扩缩容、HPA、F2 故障复盘 | 镜像多阶段构建；后端 v1→v2 用 `kubectl set image` + `rollout` 观察；异常发布后 `rollout undo` 回滚；HPA 压测观察扩容；F2（Service selector 与 Pod 标签不一致、Endpoints 为空）已按七段复盘结案 | `evidence/05-release-rollback/`、`06-hpa/`、`07-incident/` |
 
 ## 2. 可选演示视频分镜（约 5 分钟，非强制）
@@ -30,9 +30,9 @@ kubectl get ingress -n enterprise-g12
 
 | 段 | 时长 | 画面 | 旁白要点 |
 |---|---|---|---|
-| ① 项目与架构 | 0:00–0:40 | PPT 封面 + 架构图；浏览器首页 | Vue3 + Element Plus 前端，Spring Boot 后端，MySQL 6 张表；28 个业务接口；前后端经 Nginx / Ingress 反代，JWT 鉴权 |
+| ① 项目与架构 | 0:00–0:40 | PPT 封面 + 架构图；浏览器首页 | Vue3 + Element Plus 前端，Spring Boot 后端，MySQL 6 张表；27 个业务接口；前后端经 Nginx / Ingress 反代，JWT 鉴权 |
 | ② 集群与部署 | 0:40–1:40 | `kubectl get nodes,pods,svc,pvc,hpa,ingress`；`docker images` / 节点 containerd 镜像清单 | k8s 资源齐全：Namespace、ConfigMap、Secret 结构、PV/PVC、Deployment/Service、Ingress、HPA；镜像 `g12-web:v1`、`g12-api:v1/v2`，版本标签非 latest |
-| ③ 业务全流程 | 1:40–3:10 | 浏览器走 5 步链路，穿插详情抽屉里的处理记录与状态审计 | 三角色权限隔离；状态机 0/1/2/3/4/9；核验码 6 位；越权 403、非法流转 400 |
+| ③ 业务全流程 | 1:40–3:10 | 浏览器走 4 步链路，穿插详情抽屉里的处理记录与状态审计 | 三角色权限隔离；状态机 0/2/3/4/5/9；核验码 6 位；越权 403、非法流转 400 |
 | ④ 发布回滚与扩缩容 | 3:10–4:10 | `rollout history`、v1→v2、异常发布 v999、`rollout undo`；`kubectl scale` 3→2；`get hpa` / `top pods` | 发布可观察、可回滚；手动扩缩容即时生效；HPA 基于 metrics-server 的 CPU 指标，requests.cpu 是利用率计算前提 |
 | ⑤ 故障复盘收口 | 4:10–5:00 | F2 现象 502 → Endpoints 为空 → selector/标签不一致 → 最小修复 → Endpoints 恢复；最后回到首页与 PPT 总结页 | 排查路径：现象 → 状态检查 → 日志/Events 证据 → 根因 → 最小修复 → 恢复验证 → 预防措施；事件编号 `INC-G12-001` |
 

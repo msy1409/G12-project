@@ -1,6 +1,6 @@
 <template>
   <div class="page">
-    <PageHeader title="审核管理" description="审核本部门访客预约：通过后可直接在列表生成核验码（0→1→2）；驳回为 0→9。">
+    <PageHeader title="审核管理" description="审核本部门访客预约：通过后自动生成核验码（0→2）；驳回为 0→9。">
       <template #actions>
         <el-button :loading="loading" @click="load">刷新</el-button>
       </template>
@@ -85,9 +85,8 @@
             <el-button link type="success" size="small" @click="approve(row)">通过</el-button>
             <el-button link type="danger" size="small" @click="reject(row)">驳回</el-button>
           </template>
-          <el-button v-if="row.status === 1" link type="warning" size="small" @click="generateCode(row)">生成核验码</el-button>
           <SmsNotifyButton
-            v-if="row.status === 1 || row.status === 2"
+            v-if="row.status === 2"
             link
             size="small"
             :visitor-name="row.visitorName"
@@ -236,30 +235,17 @@ function goDetail(row) {
 async function approve(row) {
   const confirmed = await confirmRef.value.open({
     title: '审核通过',
-    message: `确认通过预约 ${row.applyNo}（访客 ${row.visitorName}）吗？通过后状态变为「审核通过」，还需单独生成核验码。`,
+    message: `确认通过预约 ${row.applyNo}（访客 ${row.visitorName}）吗？通过后自动生成 6 位核验码。`,
     confirmText: '通过'
   })
   if (!confirmed) return
-  await auditApi.approve(row.id, { remark: '同意来访' })
-  ElMessage.success('已审核通过，请在列表直接生成核验码')
-  activeTab.value = 'all'
-  statusFilter.value = ''
-  page.value = 1
-  await load()
-}
-
-async function generateCode(row) {
-  const confirmed = await confirmRef.value.open({
-    title: '生成核验码',
-    message: `将为预约 ${row.applyNo}（访客 ${row.visitorName}）生成 6 位数字核验码，状态 1→2。同一预约只能生成一次。`,
-    confirmText: '生成'
-  })
-  if (!confirmed) return
-  const data = await auditApi.verifyCode(row.id)
+  const data = await auditApi.approve(row.id, { remark: '同意来访' })
   latestCode.value = data.verifyCode
   latestRow.value = row
   codeDialogVisible.value = true
-  ElMessage.success('核验码生成成功')
+  activeTab.value = 'all'
+  statusFilter.value = ''
+  page.value = 1
   await load()
 }
 

@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: g12-web:v5
+          image: g12-web:v7
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

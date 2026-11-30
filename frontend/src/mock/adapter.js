@@ -522,9 +522,12 @@ function approveApply(d, id, body, user) {
   const scope = needDept(user, apply)
   if (scope) return scope
   if (apply.status !== 0) return bad(400, 'STATE_NOT_ALLOWED')
-  const err = transit(d, apply, 1, 'APPROVE', user, body.remark || '同意来访')
+  const code = uniqueVerifyCode(d)
+  apply.verifyCode = code
+  const err = transit(d, apply, 2, 'APPROVE', user, body.remark || '审核通过并生成核验码')
   if (err) return err
-  return okay({ status: 1 })
+  saveDb(d)
+  return okay({ status: 2, verifyCode: code })
 }
 
 function rejectApply(d, id, body, user) {
@@ -541,22 +544,6 @@ function rejectApply(d, id, body, user) {
   const err = transit(d, apply, 9, 'REJECT', user, reason)
   if (err) return err
   return okay({ status: 9 })
-}
-
-function generateVerifyCode(d, id, user) {
-  const deny = needRole(user, [ROLE.AUDITOR, ROLE.ADMIN])
-  if (deny) return deny
-  const apply = d.applies.find((a) => a.id === id)
-  if (!apply) return bad(404, 'NOT_FOUND')
-  const scope = needDept(user, apply)
-  if (scope) return scope
-  if (apply.status !== 1) return bad(400, 'STATE_NOT_ALLOWED')
-  const code = uniqueVerifyCode(d)
-  apply.verifyCode = code
-  const err = transit(d, apply, 2, 'VERIFY_CODE', user, `生成核验码 ${code}`)
-  if (err) return err
-  saveDb(d)
-  return okay({ status: 2, verifyCode: code })
 }
 
 /* --------------------------- 门岗 --------------------------- */
@@ -790,13 +777,12 @@ function dispatch(config) {
   if (path === '/applies' && method === 'GET') return listAuditApplies(d, params, user)
   m = /^\/applies\/(\d+)$/.exec(path)
   if (m && method === 'GET') return viewApply(d, Number(m[1]), user)
-  m = /^\/applies\/(\d+)\/(cancel|approve|reject|verify-code)$/.exec(path)
+  m = /^\/applies\/(\d+)\/(cancel|approve|reject)$/.exec(path)
   if (m && method === 'PUT') {
     const id = Number(m[1])
     if (m[2] === 'cancel') return cancelApply(d, id, body, user)
     if (m[2] === 'approve') return approveApply(d, id, body, user)
-    if (m[2] === 'reject') return rejectApply(d, id, body, user)
-    return generateVerifyCode(d, id, user)
+    return rejectApply(d, id, body, user)
   }
 
   /* records */

@@ -47,14 +47,21 @@ public class AuditService {
         return PageResult.of(list, total, p, s);
     }
 
+    /**
+     * 审核通过即生成 6 位核验码，状态 0→2（待到访）。
+     * 审批与发码合并为一步：通过的同时放出入场凭证，避免多一次无实际约束的手动操作。
+     */
     @Transactional(rollbackFor = Exception.class)
-    public void approve(Long id, String remark) {
+    public String approve(Long id, String remark) {
         VisitorApply apply = loadInScope(id);
         if (apply.getStatus() != ApplyStatus.PENDING) {
             throw BizException.badRequest(ErrorCode.STATE_NOT_ALLOWED);
         }
-        stateService.transit(apply, ApplyStatus.PENDING, ApplyStatus.APPROVED, "APPROVE",
-                remark == null || remark.isBlank() ? "审核通过" : remark);
+        String code = generateUniqueCode();
+        applyMapper.updateVerifyCode(id, code);
+        stateService.transit(apply, ApplyStatus.PENDING, ApplyStatus.WAITING_VISIT, "APPROVE",
+                remark == null || remark.isBlank() ? "审核通过并生成核验码" : remark);
+        return code;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -64,21 +71,6 @@ public class AuditService {
             throw BizException.badRequest(ErrorCode.STATE_NOT_ALLOWED);
         }
         stateService.transit(apply, ApplyStatus.PENDING, ApplyStatus.CLOSED, "REJECT", reason);
-    }
-
-    /**
-     * 审核通过后生成 6 位核验码，状态 1→2。
-     */
-    @Transactional(rollbackFor = Exception.class)
-    public String verifyCode(Long id) {
-        VisitorApply apply = loadInScope(id);
-        if (apply.getStatus() != ApplyStatus.APPROVED) {
-            throw BizException.badRequest(ErrorCode.STATE_NOT_ALLOWED);
-        }
-        String code = generateUniqueCode();
-        applyMapper.updateVerifyCode(id, code);
-        stateService.transit(apply, ApplyStatus.APPROVED, ApplyStatus.WAITING_VISIT, "VERIFY", "生成核验码");
-        return code;
     }
 
     private String generateUniqueCode() {

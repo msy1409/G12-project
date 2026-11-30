@@ -10,6 +10,7 @@ import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
+import java.time.LocalDateTime;
 
 @Mapper
 public interface VisitorApplyMapper extends BaseMapper<VisitorApply> {
@@ -108,6 +109,14 @@ public interface VisitorApplyMapper extends BaseMapper<VisitorApply> {
 
     @Select("SELECT * FROM visitor_apply WHERE verify_code = #{verifyCode} LIMIT 1")
     VisitorApply selectByVerifyCode(@Param("verifyCode") String verifyCode);
+
+    /** 待审核且预约到访时间已过：定时任务自动取消 */
+    @Select("SELECT * FROM visitor_apply WHERE status = 0 AND visit_time < #{now}")
+    List<VisitorApply> selectExpiredPending(@Param("now") LocalDateTime now);
+
+    /** 待到访且预约离场时间已过仍未入场：定时任务标记超时未到访 */
+    @Select("SELECT * FROM visitor_apply WHERE status = 2 AND leave_time < #{now}")
+    List<VisitorApply> selectExpiredWaiting(@Param("now") LocalDateTime now);
 
     @Select("""
             SELECT COUNT(1) FROM visitor_apply

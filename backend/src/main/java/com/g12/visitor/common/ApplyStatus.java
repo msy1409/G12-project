@@ -18,6 +18,8 @@ public final class ApplyStatus {
     public static final int CHECKED_IN = 3;
     /** 已离开 */
     public static final int CHECKED_OUT = 4;
+    /** 超时未到访（待到访超过预约离场时间仍未入场，定时任务标记） */
+    public static final int NO_SHOW = 5;
     /** 驳回 / 取消 */
     public static final int CLOSED = 9;
 

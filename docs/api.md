@@ -1,7 +1,7 @@
 # G12 访客预约平台 · 接口文档（api.md）
 
 > 负责人：B（后端）　调用方：A（前端）　契约状态：**已冻结**
-> 版本：v1.0　共 **28 个业务接口** + 1 个健康检查接口
+> 版本：v1.0　共 **27 个业务接口** + 1 个健康检查接口
 > 改动规则：字段名不许随口改。要改 = 先改本文档 → 再改代码 → 再通知 A 重拉。否则 A 的页面全部作废。
 
 ---
@@ -229,7 +229,7 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 实现为 `status=0`。
 
 - 该部门下还有 `status=1` 的用户 → `400 DEPT_IN_USE`
-- 该部门下还有未完结预约（status in 0,1,2,3）→ `400 DEPT_IN_USE`
+- 该部门下还有未完结预约（status in 0,2,3）→ `400 DEPT_IN_USE`
 
 ---
 
@@ -296,7 +296,7 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 
 员工取消自己未开始的预约。
 
-- 允许取消的状态：0、1、2
+- 允许取消的状态：0、2
 - 状态 3（已到访）、4（已离开）不可取消 → `400 STATE_NOT_ALLOWED`
 - 流转到 9，`action=CANCEL`，写审计 + 处理记录
 
@@ -306,7 +306,7 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 
 ---
 
-## 6. 审核 `audit`（5 个）
+## 6. 审核 `audit`（4 个）
 
 ### 6.1 GET `/applies/pending`　[AUDITOR, ADMIN]
 
@@ -325,11 +325,13 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 
 ### 6.2 PUT `/applies/{id}/approve`　[AUDITOR, ADMIN]
 
-**只做 0→1**，不生成核验码、不跳状态。
+**0→2**，审批通过的同时生成 6 位数字核验码并随结果返回；审批与发码合并为一步，无单独手动发码接口。
 
 请求体：`{ "remark": "同意" }`（可选）
 
-响应：`{ "code": 200, "data": { "status": 1 } }`
+```json
+{ "code": 200, "data": { "verifyCode": "483920" } }
+```
 
 错误：`400 STATE_NOT_ALLOWED`（当前不是 0）、`403 DEPT_SCOPE_DENIED`（跨部门）。
 
@@ -343,20 +345,7 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 
 `reason` 必填，最长 255。响应：`{ "code": 200, "data": { "status": 9 } }`
 
-### 6.4 PUT `/applies/{id}/verify-code`　[AUDITOR, ADMIN]
-
-**1→2**，生成 6 位数字核验码。
-
-无请求体。
-
-```json
-{ "code": 200, "data": { "status": 2, "verifyCode": "483920" } }
-```
-
-- 6 位码用 `SecureRandom` 生成，查库去重，最多重试 3 次。
-- 该接口只在 1 状态下可用，重复调用 → `400 STATE_NOT_ALLOWED`。
-
-### 6.5 GET `/applies`　[AUDITOR, ADMIN]
+### 6.3 GET `/applies`　[AUDITOR, ADMIN]
 
 审核记录查询（全量，不限状态）。
 
@@ -488,7 +477,7 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 | ApplyNew | `/apply/new` | EMPLOYEE | 5.1 新建、4.1 部门下拉 |
 | MyApplies | `/apply/mine` | EMPLOYEE | 5.2 我的、5.3 详情、5.4 取消 |
 | AuditList | `/audit/list` | AUDITOR/ADMIN | 6.1 待审核、6.2 approve、6.3 reject |
-| AuditDetail | `/audit/:id` | AUDITOR/ADMIN | 5.3 详情、6.2、6.3、6.4 verify-code、6.5 记录 |
+| AuditDetail | `/audit/:id` | AUDITOR/ADMIN | 5.3 详情、6.2 approve、6.3 reject、6.3 记录 |
 | GateCheck | `/gate` | ADMIN | 7.1 checkin、7.2 checkout、7.3 records |
 | AdminUsers | `/admin/users` | ADMIN | 3.1–3.5、4.1 部门下拉 |
 | AdminDepts | `/admin/depts` | ADMIN | 4.1–4.4 |
@@ -503,11 +492,12 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 | 接口 | 动作 | 状态变化 | 写审计 | 写处理记录 |
 |---|---|---|---|---|
 | POST `/applies` | CREATE | ∅→0 | ✅ | ✅ |
-| PUT `/applies/{id}/approve` | APPROVE | 0→1 | ✅ | ✅ |
+| PUT `/applies/{id}/approve` | APPROVE | 0→2（同时出码） | ✅ | ✅ |
 | PUT `/applies/{id}/reject` | REJECT | 0→9 | ✅ | ✅ |
-| PUT `/applies/{id}/verify-code` | VERIFY_CODE | 1→2 | ✅ | ✅ |
 | POST `/records/checkin` | CHECKIN | 2→3 | ✅ | ✅ |
 | POST `/records/checkout` | CHECKOUT | 3→4 | ✅ | ✅ |
-| PUT `/applies/{id}/cancel` | CANCEL | 0/1/2→9 | ✅ | ✅ |
+| PUT `/applies/{id}/cancel` | CANCEL | 0/2→9 | ✅ | ✅ |
+| 定时任务（系统） | TIMEOUT | 0→9（到访时间已过未审核） | ✅ | ✅ |
+| 定时任务（系统） | NO_SHOW | 2→5（离场时间已过未入场） | ✅ | ✅ |
 
-五条主链路状态：`0 待审核 → 1 审核通过 → 2 待到访 → 3 已到访 → 4 已离开`，每一步都停在库里，可以逐条演示。
+主链路状态：`0 待审核 → 2 待到访 → 3 已到访 → 4 已离开`；异常终态 `9 驳回/取消`，超时未到访 `5`，每一步都停在库里，可以逐条演示。

@@ -16,7 +16,7 @@
 | PUT | `/users/{id}` | ADMIN | AdminUsers.vue | 改姓名/手机/部门/角色，不改密码 |
 | PUT | `/users/{id}/status` | ADMIN | AdminUsers.vue | `{status}`：1 启用 / 0 停用 |
 | DELETE | `/users/{id}` | ADMIN | AdminUsers.vue | 逻辑删除，内部为 `status=0` |
-| GET | `/users/{id}` | ADMIN | 暂未使用 | 契约第 28 个接口，前端列表已有行数据，不额外请求 |
+| GET | `/users/{id}` | ADMIN | 暂未使用 | 契约第 27 个接口，前端列表已有行数据，不额外请求 |
 | GET | `/departments` | 登录 | AdminDepts.vue / ApplyNew.vue | 不分页，返回数组；`?status=1` 只取启用 |
 | POST | `/departments` | ADMIN | AdminDepts.vue | `deptCode/deptName` 唯一，重复返回 409 |
 | PUT | `/departments/{id}` | ADMIN | AdminDepts.vue | 只改名称/负责人/电话 |
@@ -31,7 +31,7 @@
 | 角色 | 能做什么 | 不能做什么 |
 |---|---|---|
 | EMPLOYEE | 登录、看自己信息、本人预约 | 用户管理、部门增删改、看别人预约 |
-| AUDITOR | 本部门审核、核验码、本部门统计 | 门岗入离场核验、用户/部门管理、跨部门数据 |
+| AUDITOR | 本部门审核（通过即出核验码）、本部门统计 | 门岗入离场核验、用户/部门管理、跨部门数据 |
 | ADMIN | 全部业务、用户管理、部门管理、全局统计 | 停用/删除自己（后端 400） |
 
 前端只做体验层拦截：
@@ -87,5 +87,5 @@
 ## 6. 注意
 
 - mock 适配器仍保留用于无后端演示，生产镜像 `VITE_USE_MOCK=false`。
-- 后端 `GET /users/{id}` 是后加的接口，前端目前不使用；mock 仍是 27 个接口。
+- 后端 `GET /users/{id}` 是后加的接口，前端目前不使用；后端共 27 个业务接口，mock 覆盖 26 个。
 - 文档和代码里不写真实密码、Token；演示账号见 README。

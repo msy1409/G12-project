@@ -5,6 +5,7 @@ import com.g12.visitor.common.AuthContext;
 import com.g12.visitor.common.BizException;
 import com.g12.visitor.common.CurrentUser;
 import com.g12.visitor.common.ErrorCode;
+import com.g12.visitor.common.RoleConstant;
 import com.g12.visitor.entity.ApplyProcessRecord;
 import com.g12.visitor.entity.BizStatusChangeLog;
 import com.g12.visitor.entity.VisitorApply;
@@ -30,11 +31,24 @@ public class ApplyStateService {
     private final ApplyProcessRecordMapper processMapper;
 
     /**
-     * 合法流转：0→1、0→9、1→2、1→9、2→3、2→9、3→4。
+     * 合法流转：0→2（通过并发码）、0→9、2→3、2→9、3→4；历史遗留的 1 可取消到 9。
      */
     @Transactional(rollbackFor = Exception.class)
     public void transit(VisitorApply apply, int fromStatus, int toStatus, String action, String remark) {
-        CurrentUser operator = AuthContext.get();
+        transitWith(apply, fromStatus, toStatus, action, remark, AuthContext.get());
+    }
+
+    /**
+     * 定时任务等无登录上下文的系统操作专用流转，操作人记为「系统」。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void transitSystem(VisitorApply apply, int fromStatus, int toStatus, String action, String remark) {
+        CurrentUser system = new CurrentUser(0L, "system", "系统", RoleConstant.SYSTEM, null);
+        transitWith(apply, fromStatus, toStatus, action, remark, system);
+    }
+
+    private void transitWith(VisitorApply apply, int fromStatus, int toStatus, String action, String remark,
+                              CurrentUser operator) {
         int rows = applyMapper.updateStatus(apply.getId(), fromStatus, toStatus);
         if (rows == 0) {
             throw BizException.badRequest(ErrorCode.STATE_NOT_ALLOWED);

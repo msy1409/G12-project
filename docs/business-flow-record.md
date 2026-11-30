@@ -1,7 +1,7 @@
 # 业务全流程走查记录（business-flow-record.md）
 
 > 负责人：A（前端）　环境：真实后端（Spring Boot 8080）+ MySQL `ctts_g12`，`VITE_USE_MOCK=false`
-> 目的：用一条预约串起「员工提交 → 审核通过 → 生成核验码 → 门岗入场 → 离场」，
+> 目的：用一条预约串起「员工提交 → 审核通过即出核验码 → 门岗入场 → 离场」，
 > 每一步记录页面截图位置、状态码变化和对应表的新增/更新行。
 
 ## 0. 演示账号
@@ -54,45 +54,28 @@ WHERE apply_id = <新单 id> ORDER BY id;
 
 **截图位置：** `evidence/business-flow/01-employee-submit.png`
 
-## 2. 审核通过（0 → 1）
+## 2. 审核通过即出核验码（0 → 2）
 
 页面：`/audit/list`（待审核）或 `/audit/{id}`　接口：`PUT /api/applies/{id}/approve`
 
-- 审核员在待审核列表点「通过」，确认后状态变为「审核通过」。
-- 契约规定：approve 只做 0→1，不生成核验码、不跳状态。
+- 审核员在待审核列表点「通过」，确认后状态直接变为「待到访」，同时弹窗展示 6 位数字核验码（大字号、可复制）。
+- 审批与发码合并为一步：approve 在校验状态为 0 后生成去重核验码，再 0→2 流转；不提供单独的手动发码接口。
 
 **期望落库：**
 
 | 表 | 变化 |
 |---|---|
-| `visitor_apply` | `status: 0 → 1`，`verify_code` 仍为 NULL |
-| `apply_process_record` | 新增 `action='APPROVE'` |
-| `biz_status_change_log` | 新增 `from_status=0, to_status=1` |
+| `visitor_apply` | `status: 0 → 2`，`verify_code='288988'` |
+| `apply_process_record` | 新增 `action='APPROVE'`，remark 为「审核通过并生成核验码」 |
+| `biz_status_change_log` | 新增 `from_status=0, to_status=2` |
 
 **异常验证：** 用 `auditor02`（市场部）访问技术研发部的单，接口返回 `403 DEPT_SCOPE_DENIED`，页面弹出「只能操作本部门的数据」。
 
 > 联调记录：修复前 auditor01 访问本部门详情也返回 403，原因是 `ApplyController` 类级 `@RequireRole({EMPLOYEE,ADMIN})` 把 AUDITOR 拦住了；已改成方法级注解，`GET /applies/{id}` 对三种登录角色开放，Service 层继续校验部门范围。
 
-**截图位置：** `evidence/business-flow/02-audit-approve.png`
+**截图位置：** `evidence/business-flow/02-audit-approve.png`（核验码弹窗同框展示）
 
-## 3. 生成核验码（1 → 2）
-
-页面：`/audit/{id}`　接口：`PUT /api/applies/{id}/verify-code`
-
-- 审核员点「生成核验码」，弹窗展示 6 位数字码（页面用大字号展示，可复制）。
-- 再次点击会返回 `400 STATE_NOT_ALLOWED`，证明该动作只在状态 1 可用。
-
-**期望落库：**
-
-| 表 | 变化 |
-|---|---|
-| `visitor_apply` | `status: 1 → 2`，`verify_code='288988'` |
-| `apply_process_record` | 新增 `action='VERIFY_CODE'`，remark 含核验码 |
-| `biz_status_change_log` | 新增 `from_status=1, to_status=2` |
-
-**截图位置：** `evidence/business-flow/03-verify-code.png`
-
-## 4. 门岗入场（2 → 3）
+## 3. 门岗入场（2 → 3）
 
 页面：`/gate`　接口：`POST /api/records/checkin`
 
@@ -118,7 +101,7 @@ WHERE apply_id = <新单 id> ORDER BY id;
 
 **截图位置：** `evidence/business-flow/04-gate-checkin.png`
 
-## 5. 离场登记（3 → 4）
+## 4. 离场登记（3 → 4）
 
 页面：`/gate`　接口：`POST /api/records/checkout`
 
@@ -140,7 +123,7 @@ WHERE apply_id = <新单 id> ORDER BY id;
 
 **截图位置：** `evidence/business-flow/05-gate-checkout.png`
 
-## 6. 终态核对
+## 5. 终态核对
 
 ```sql
 SELECT a.id, a.apply_no, a.status, a.verify_code,
@@ -157,25 +140,27 @@ SELECT action, operator_name, operator_role, remark, create_time
 FROM apply_process_record WHERE apply_id = <预约 id> ORDER BY id;
 ```
 
-一条完整链路应有 5 条处理记录、5 条状态审计（CREATE / APPROVE / VERIFY_CODE / CHECKIN / CHECKOUT），
+一条完整链路应有 4 条处理记录、4 条状态审计（CREATE / APPROVE / CHECKIN / CHECKOUT），
 `visitor_apply.status=4`，`visitor_record` 有入场和离场两个时间。
 
 本次实测（预约 16）：`status=4`，`verify_code=288988`，`visitor_record.id=11`，
 `checkin_time=2026-11-27 13:10:41`，`checkout_time=2026-11-27 13:10:47`，
-处理记录 5 条、状态审计 5 条，链路完整。
+处理记录 4 条、状态审计 4 条，链路完整。
 
-## 7. 异常链路（答辩备用）
+## 6. 异常链路（答辩备用）
 
 | 场景 | 页面操作 | 状态变化 | 证据 |
 |---|---|---|---|
 | 驳回 | 审核列表点「驳回」，必填原因 | 0 → 9（REJECT） | 待补 |
-| 员工取消 | 我的预约点「取消」 | 0/1/2 → 9（CANCEL） | 待补 |
+| 员工取消 | 我的预约点「取消」 | 0/2 → 9（CANCEL） | 待补 |
+| 待审核超时 | 到访时间已过仍未审核，定时任务每分钟扫描 | 0 → 9（TIMEOUT） | 待补 |
+| 未到访超时 | 待到访超过离场时间仍未入场，定时任务标记 | 2 → 5（NO_SHOW） | 待补 |
 | 越权审核 | 用别的部门审核员打开详情 | HTTP 403 | 待补 |
 | 非法流转 | 已离场再入场 | HTTP 400 `STATE_NOT_ALLOWED` | 待补 |
 
 > 截图统一放 `evidence/business-flow/`，文件名与上文一致；补图后在每张图旁标注采集时间和登录角色。
 
-## 8. 认证与组织管理联调补充
+## 7. 认证与组织管理联调补充
 
 模块一（登录 / 用户管理 / 部门管理）的接口、权限边界和部署口径见
 `docs/module1-auth-org.md`，这里只记录与主流程相关的认证结论：

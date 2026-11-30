@@ -8,7 +8,7 @@
 
       <div class="intro-main">
         <h1>企业访客<br />预约与核验平台</h1>
-        <p class="slogan">从员工提交、审核通过、生成核验码，到门岗入场与离场登记，一条链路全部留痕。</p>
+        <p class="slogan">从员工提交、审核通过自动出码，到门岗入场与离场登记，一条链路全部留痕。</p>
 
         <ul class="features">
           <li v-for="(item, index) in features" :key="item.title">
@@ -122,8 +122,8 @@ const accounts = [
 ]
 
 const features = [
-  { title: '受控状态机', desc: '0→1→2→3→4，非法流转后端直接拒绝' },
-  { title: '6 位核验码', desc: '审核通过后再生成，门岗凭码登记入场' },
+  { title: '受控状态机', desc: '0→2→3→4，超时自动取消/标记未到访，非法流转后端直接拒绝' },
+  { title: '6 位核验码', desc: '审核通过即生成，门岗凭码登记入场' },
   { title: '全量审计', desc: '每次状态变更同步写处理记录与审计日志' },
   { title: '角色隔离', desc: '员工、审核员、管理员按权限看到不同工作台' }
 ]
