@@ -86,6 +86,13 @@
             <el-button link type="danger" size="small" @click="reject(row)">驳回</el-button>
           </template>
           <el-button v-if="row.status === 1" link type="warning" size="small" @click="generateCode(row)">生成核验码</el-button>
+          <SmsNotifyButton
+            v-if="row.status === 1 || row.status === 2"
+            link
+            size="small"
+            :visitor-name="row.visitorName"
+            :phone="row.visitorPhone"
+          />
         </template>
       </DataTable>
     </div>
@@ -100,6 +107,12 @@
         </div>
         <div class="code-dialog-actions">
           <el-button @click="copyCode(latestCode)">复制</el-button>
+          <SmsNotifyButton
+            plain
+            :visitor-name="latestRow?.visitorName"
+            :phone="latestRow?.visitorPhone"
+            label="短信通知访客"
+          />
           <el-button type="primary" @click="codeDialogVisible = false">知道了</el-button>
         </div>
       </div>
@@ -115,6 +128,7 @@ import PageHeader from '@/components/PageHeader.vue'
 import DataTable from '@/components/DataTable.vue'
 import StatusTag from '@/components/StatusTag.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import SmsNotifyButton from '@/components/SmsNotifyButton.vue'
 import { auditApi, deptApi } from '@/api'
 import { useUserStore } from '@/stores/user'
 import { ROLES, STATUS_OPTIONS } from '@/constants'
@@ -137,6 +151,7 @@ const departments = ref([])
 const confirmRef = ref(null)
 const codeDialogVisible = ref(false)
 const latestCode = ref('')
+const latestRow = ref(null)
 
 const pendingColumns = [
   { prop: 'applyNo', label: '预约单号', minWidth: 170 },
@@ -160,7 +175,7 @@ const allColumns = [
   { prop: 'status', label: '状态', width: 105, slot: 'status' },
   { prop: 'verifyCode', label: '核验码', width: 100, slot: 'verifyCode' },
   { prop: 'createTime', label: '提交时间', minWidth: 160 },
-  { prop: 'actions', label: '操作', width: 170, fixed: 'right', slot: 'actions', tooltip: false }
+  { prop: 'actions', label: '操作', width: 210, fixed: 'right', slot: 'actions', tooltip: false }
 ]
 
 const columns = computed(() => (activeTab.value === 'pending' ? pendingColumns : allColumns))
@@ -242,6 +257,7 @@ async function generateCode(row) {
   if (!confirmed) return
   const data = await auditApi.verifyCode(row.id)
   latestCode.value = data.verifyCode
+  latestRow.value = row
   codeDialogVisible.value = true
   ElMessage.success('核验码生成成功')
   await load()

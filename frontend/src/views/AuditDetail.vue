@@ -28,6 +28,12 @@
               <el-button type="danger" plain @click="reject">驳回</el-button>
             </template>
             <el-button v-if="detail.status === 1" type="primary" @click="generateCode">生成核验码</el-button>
+            <SmsNotifyButton
+              v-if="detail.status === 1 || detail.status === 2"
+              plain
+              :visitor-name="detail.visitorName"
+              :phone="detail.visitorPhone"
+            />
             <el-button v-if="detail.status === 2 && isAdmin" @click="goGate('code')">去门岗核验</el-button>
             <el-button v-if="detail.status === 3 && isAdmin" @click="goGate('out')">登记离场</el-button>
           </div>
@@ -160,6 +166,12 @@
         </div>
         <div class="code-dialog-actions">
           <el-button @click="copyCode(latestCode)">复制</el-button>
+          <SmsNotifyButton
+            plain
+            :visitor-name="detail.visitorName"
+            :phone="detail.visitorPhone"
+            label="短信通知访客"
+          />
           <el-button type="primary" @click="codeDialogVisible = false">知道了</el-button>
         </div>
       </div>
@@ -174,6 +186,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import PageHeader from '@/components/PageHeader.vue'
 import StatusTag from '@/components/StatusTag.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import SmsNotifyButton from '@/components/SmsNotifyButton.vue'
 import { applyApi, auditApi } from '@/api'
 import { ACTION_LABEL, ROLE_LABEL, ROLES, STATUS } from '@/constants'
 import { useUserStore } from '@/stores/user'
