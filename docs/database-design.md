@@ -16,7 +16,7 @@
 | 时间 | `create_time` 默认 `CURRENT_TIMESTAMP`；`update_time` 加 `ON UPDATE CURRENT_TIMESTAMP` |
 | 状态字段 | `TINYINT`，不用 `ENUM`，避免改状态要 `ALTER TABLE` |
 | 布尔语义 | `status TINYINT`，1 启用 / 0 停用，不用 `is_xxx` 命名 |
-| 删除策略 | **不物理删除业务数据**。用户、部门"删除"= 置 `status=0`；预约单不删除 |
+| 删除策略 | 停用/启用为 `status` 0/1 且可恢复；删除仅在无任何关联预约记录时物理删除行，有关联记录则拒绝并提示改用停用；预约单不删除 |
 | 金额/时长 | 本系统无金额；时长由 `visitor_record` 两个时间戳相减得出，不冗余存 |
 | 大小写 | 库名、表名、字段名全小写下划线；Java 侧驼峰自动映射 |
 
@@ -82,7 +82,7 @@ erDiagram
 索引：`PRIMARY KEY(id)`、`UNIQUE uk_username(username)`、`KEY idx_user_dept(dept_id)`、`KEY idx_user_role(role)`
 外键：`fk_user_dept(dept_id) → sys_department(id)`
 
-> `DELETE /users/{id}` 的实现是 `UPDATE sys_user SET status=0`，不是物理删除——外键会挡住物理删除，且审计要求保留历史。
+> `DELETE /users/{id}` 为物理删除：先校验该账号无关联预约（`visitor_apply.create_by`），有记录则返回 `409 USER_IN_USE` 并建议改用停用；无关联记录才 `DELETE FROM sys_user`。外键 `RESTRICT` 兜底防止误删有关联数据的账号。
 
 ### 3.3 `visitor_apply` 预约主单表
 

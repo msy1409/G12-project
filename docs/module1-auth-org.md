@@ -15,12 +15,13 @@
 | POST | `/users` | ADMIN | AdminUsers.vue | `username/password/realName/phone/deptId/role` |
 | PUT | `/users/{id}` | ADMIN | AdminUsers.vue | 改姓名/手机/部门/角色，不改密码 |
 | PUT | `/users/{id}/status` | ADMIN | AdminUsers.vue | `{status}`：1 启用 / 0 停用 |
-| DELETE | `/users/{id}` | ADMIN | AdminUsers.vue | 逻辑删除，内部为 `status=0` |
+| DELETE | `/users/{id}` | ADMIN | AdminUsers.vue | 物理删除；存在历史预约返回 409 `USER_IN_USE`，需改用停用 |
 | GET | `/users/{id}` | ADMIN | 暂未使用 | 契约第 27 个接口，前端列表已有行数据，不额外请求 |
 | GET | `/departments` | 登录 | AdminDepts.vue / ApplyNew.vue | 不分页，返回数组；`?status=1` 只取启用 |
 | POST | `/departments` | ADMIN | AdminDepts.vue | `deptCode/deptName` 唯一，重复返回 409 |
 | PUT | `/departments/{id}` | ADMIN | AdminDepts.vue | 只改名称/负责人/电话 |
-| DELETE | `/departments/{id}` | ADMIN | AdminDepts.vue | 逻辑停用；有启用用户或未完结预约返回 400 `DEPT_IN_USE` |
+| PUT | `/departments/{id}/status` | ADMIN | AdminDepts.vue | `{status}`：1 启用 / 0 停用，停用后可重新启用 |
+| DELETE | `/departments/{id}` | ADMIN | AdminDepts.vue | 物理删除；仍有账号或预约记录返回 409 `DEPT_IN_USE` |
 
 统一响应：`{ code, message, data }`，HTTP 状态与 `code` 同步。
 分页响应：`{ list, total, page, size }`，`page` 从 1 开始。
@@ -48,8 +49,8 @@
 - `src/router/index.js`：登录页公开，其余需 token；`meta.roles` 控制页面；刷新后先 `/auth/me`。
 - `src/stores/user.js`：token/user 持久化到 localStorage；`login/fetchMe/logout`；`hasRole` 给按钮和守卫共用。
 - `Login.vue`：表单校验后调 `store.login`，按 `redirect` 或角色默认页跳转。
-- `AdminUsers.vue`：分页查询、关键字/部门/角色/状态筛选、新增/编辑、启用/停用、逻辑删除；不能操作自己。
-- `AdminDepts.vue`：列表不分页，前端做关键字过滤；新增/编辑；停用前确认，`DEPT_IN_USE` 由拦截器提示。
+- `AdminUsers.vue`：分页查询、关键字/部门/角色/状态筛选、新增/编辑、启用/停用、物理删除（有历史预约时后端拒绝）；不能操作自己。
+- `AdminDepts.vue`：列表不分页，前端做关键字过滤；新增/编辑、启用/停用、物理删除；停用后可重新启用，`DEPT_IN_USE` 由拦截器提示。
 
 ## 4. 联调记录
 

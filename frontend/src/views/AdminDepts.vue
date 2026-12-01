@@ -1,6 +1,6 @@
 <template>
   <div class="page">
-    <PageHeader title="部门管理" description="维护企业部门信息。部门下仍有启用用户或未完结预约时，停用会被后端拒绝（DEPT_IN_USE）。">
+    <PageHeader title="部门管理" description="维护企业部门信息。停用后可重新启用；部门下仍有账号或预约记录时，停用/删除会被后端拒绝（DEPT_IN_USE）。">
       <template #badge>
         <el-tag effect="plain" round size="small">启用 {{ activeCount }} / 共 {{ departments.length }}</el-tag>
       </template>
@@ -38,7 +38,8 @@
         <template #actions="{ row }">
           <el-button link type="primary" size="small" @click="openEdit(row)">编辑</el-button>
           <el-button v-if="row.status === 1" link type="warning" size="small" @click="disableDept(row)">停用</el-button>
-          <span v-else class="muted">已停用</span>
+          <el-button v-else link type="success" size="small" @click="enableDept(row)">启用</el-button>
+          <el-button link type="danger" size="small" @click="removeDept(row)">删除</el-button>
         </template>
       </DataTable>
     </div>
@@ -89,9 +90,9 @@ const confirmRef = ref(null)
  * 对接接口：
  * - GET    /departments       不分页，返回全部部门（含停用）；登录角色都可读
  * - POST   /departments       新增，deptCode/deptName 唯一，重复 409 DEPT_NAME_EXISTS
- * - PUT    /departments/{id}  只改名称/负责人/电话，不改 deptCode
- * - DELETE /departments/{id}  逻辑停用（status=0）
- *   有启用用户或未完结预约时返回 400 DEPT_IN_USE
+ * - PUT    /departments/{id}       只改名称/负责人/电话，不改 deptCode
+ * - PUT    /departments/{id}/status 启用(1)/停用(0)；停用后可重新启用
+ * - DELETE /departments/{id}       物理删除；仍有账号或预约记录时返回 409 DEPT_IN_USE
  *
  * 列表接口不分页，所以前端用 computed 做关键字过滤，DataTable 关闭分页。
  */
@@ -104,7 +105,7 @@ const columns = [
   { prop: 'phone', label: '联系电话', minWidth: 140 },
   { prop: 'status', label: '状态', width: 90, slot: 'status' },
   { prop: 'createTime', label: '创建时间', minWidth: 160 },
-  { prop: 'actions', label: '操作', width: 140, fixed: 'right', slot: 'actions', tooltip: false }
+  { prop: 'actions', label: '操作', width: 190, fixed: 'right', slot: 'actions', tooltip: false }
 ]
 
 const activeCount = computed(() => departments.value.filter((x) => x.status === 1).length)
@@ -193,18 +194,43 @@ async function save() {
   }
 }
 
-// 停用部门：后端会检查是否还有启用用户/未完结预约，DEPT_IN_USE 时拦截器弹错
+// 停用部门：后端检查是否还有启用用户/未完结预约，DEPT_IN_USE 时拦截器弹错
 async function disableDept(row) {
   const confirmed = await confirmRef.value.open({
     title: '停用部门',
-    message: `确定停用「${row.deptName}」吗？部门下有启用用户或未完结预约时，后端会拒绝并返回 DEPT_IN_USE。`,
+    message: `确定停用「${row.deptName}」吗？停用后可重新启用；部门下有启用用户或未完结预约时，后端会拒绝。`,
     confirmText: '停用',
     danger: true
   })
   if (!confirmed) return
   try {
-    await deptApi.remove(row.id)
+    await deptApi.setStatus(row.id, 0)
     ElMessage.success('部门已停用')
+    await load()
+  } catch {
+    // 错误提示由响应拦截器统一弹出
+  }
+}
+
+// 重新启用部门
+async function enableDept(row) {
+  await deptApi.setStatus(row.id, 1)
+  ElMessage.success('部门已启用')
+  await load()
+}
+
+// 物理删除部门：仍有账号或预约记录时后端拒绝（DEPT_IN_USE）
+async function removeDept(row) {
+  const confirmed = await confirmRef.value.open({
+    title: '删除部门',
+    message: `确定删除「${row.deptName}」吗？删除后不可恢复；部门下仍有账号或预约记录时后端会拒绝，请改用停用。`,
+    confirmText: '删除',
+    danger: true
+  })
+  if (!confirmed) return
+  try {
+    await deptApi.remove(row.id)
+    ElMessage.success('部门已删除')
     await load()
   } catch {
     // 错误提示由响应拦截器统一弹出

@@ -61,23 +61,46 @@ public class DepartmentService {
     }
 
     /**
-     * 部门下还有启用用户或未完结预约时禁止删除，统一改为逻辑删除 status=0。
+     * 启用(1)/停用(0)部门。停用时若部门下还有启用用户或未完结预约，拒绝并返回 DEPT_IN_USE。
+     * 启用不做占用校验，停用后可随时重新启用。
      */
-    public void disable(Long id) {
+    public void changeStatus(Long id, Integer status) {
+        if (status == null || (status != 0 && status != 1)) {
+            throw BizException.badRequest(ErrorCode.INVALID_PARAM);
+        }
+        SysDepartment dept = deptMapper.selectById(id);
+        if (dept == null) {
+            throw BizException.notFound();
+        }
+        if (status == 0) {
+            long users = userMapper.selectCount(new LambdaQueryWrapper<com.g12.visitor.entity.SysUser>()
+                    .eq(com.g12.visitor.entity.SysUser::getDeptId, id)
+                    .eq(com.g12.visitor.entity.SysUser::getStatus, 1));
+            if (users > 0 || applyMapper.countUnfinishedByDept(id) > 0) {
+                throw BizException.conflict(ErrorCode.DEPT_IN_USE);
+            }
+        }
+        SysDepartment patch = new SysDepartment();
+        patch.setId(id);
+        patch.setStatus(status);
+        deptMapper.updateById(patch);
+    }
+
+    /**
+     * 物理删除部门：部门下仍有任意账号（含停用）或任意预约记录时拒绝（外键 RESTRICT），
+     * 提示改用停用；确认无关联数据后才真正删除行。
+     */
+    public void delete(Long id) {
         SysDepartment dept = deptMapper.selectById(id);
         if (dept == null) {
             throw BizException.notFound();
         }
         long users = userMapper.selectCount(new LambdaQueryWrapper<com.g12.visitor.entity.SysUser>()
-                .eq(com.g12.visitor.entity.SysUser::getDeptId, id)
-                .eq(com.g12.visitor.entity.SysUser::getStatus, 1));
-        if (users > 0 || applyMapper.countUnfinishedByDept(id) > 0) {
+                .eq(com.g12.visitor.entity.SysUser::getDeptId, id));
+        if (users > 0 || applyMapper.countAllByDept(id) > 0) {
             throw BizException.conflict(ErrorCode.DEPT_IN_USE);
         }
-        SysDepartment patch = new SysDepartment();
-        patch.setId(id);
-        patch.setStatus(0);
-        deptMapper.updateById(patch);
+        deptMapper.deleteById(id);
     }
 
     private boolean existsCode(String code, Long excludeId) {

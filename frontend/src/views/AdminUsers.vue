@@ -1,6 +1,6 @@
 <template>
   <div class="page">
-    <PageHeader title="用户管理" description="维护系统账号、所属部门与角色。停用立即禁止登录，删除按契约实现为停用，不做物理删除。">
+    <PageHeader title="用户管理" description="维护系统账号、所属部门与角色。停用立即禁止登录且可恢复；删除为物理删除，存在历史预约的账号请改用停用。">
       <template #actions>
         <el-button type="primary" @click="openCreate">新增用户</el-button>
       </template>
@@ -136,7 +136,7 @@ const store = useUserStore()
  * - POST   /users              新增，密码明文传入由后端 BCrypt
  * - PUT    /users/{id}         修改姓名/手机/部门/角色，不改密码
  * - PUT    /users/{id}/status  启用(1)/停用(0)
- * - DELETE /users/{id}         逻辑删除（status=0），历史记录保留
+ * - DELETE /users/{id}         物理删除；存在历史预约返回 409 USER_IN_USE，需改用停用
  *
  * 注意：响应里永远不含 password；管理员不能停用/删除自己（后端 400）。
  */
@@ -322,18 +322,22 @@ async function enableUser(row) {
   await load()
 }
 
-// 删除：契约实现为 status=0，不是物理删除，保留历史审计
+// 物理删除账号：存在历史预约时后端返回 USER_IN_USE，拦截器统一提示
 async function removeUser(row) {
   const confirmed = await confirmRef.value.open({
     title: '删除用户',
-    message: `确定删除 ${row.realName}（${row.username}）吗？按契约实现为停用（status=0），历史记录保留。`,
+    message: `确定删除 ${row.realName}（${row.username}）吗？删除后不可恢复；存在历史预约记录时后端会拒绝，请改用停用。`,
     confirmText: '删除',
     danger: true
   })
   if (!confirmed) return
-  await userApi.remove(row.id)
-  ElMessage.success('用户已停用（逻辑删除）')
-  await load()
+  try {
+    await userApi.remove(row.id)
+    ElMessage.success('账号已删除')
+    await load()
+  } catch {
+    // 错误提示由响应拦截器统一弹出
+  }
 }
 
 onMounted(() => {

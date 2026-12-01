@@ -55,7 +55,7 @@ Authorization: Bearer <jwt>
 
 具体业务码放在 `message` 里，取值固定：
 
-`STATE_NOT_ALLOWED`、`INVALID_CREDENTIALS`、`USER_DISABLED`、`TOKEN_EXPIRED`、`FORBIDDEN`、`DEPT_SCOPE_DENIED`、`NOT_FOUND`、`USERNAME_EXISTS`、`DEPT_NAME_EXISTS`、`DEPT_IN_USE`、`DUPLICATE_CHECKIN`、`NOT_CHECKED_IN`、`VERIFY_CODE_INVALID`、`VISIT_TIME_TOO_SOON`、`INVALID_VISIT_RANGE`、`OUT_OF_SERVICE_HOURS`。
+`STATE_NOT_ALLOWED`、`INVALID_CREDENTIALS`、`USER_DISABLED`、`TOKEN_EXPIRED`、`FORBIDDEN`、`DEPT_SCOPE_DENIED`、`NOT_FOUND`、`USERNAME_EXISTS`、`DEPT_NAME_EXISTS`、`DEPT_IN_USE`、`USER_IN_USE`、`DUPLICATE_CHECKIN`、`NOT_CHECKED_IN`、`VERIFY_CODE_INVALID`、`VISIT_TIME_TOO_SOON`、`INVALID_VISIT_RANGE`、`OUT_OF_SERVICE_HOURS`。
 
 ### 1.5 分页
 
@@ -185,13 +185,13 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 
 ### 3.6 DELETE `/users/{id}`　[ADMIN]
 
-**实现为 `status=0`，不是物理删除**（外键与审计要求）。
+**物理删除账号**。该账号存在历史预约记录时拒绝，返回 `409 USER_IN_USE`，请改用停用保留历史；无关联数据时才真正删除行。
 
 ```json
 { "code": 200, "message": "ok", "data": null }
 ```
 
-> 不允许管理员停用自己：返回 `400 STATE_NOT_ALLOWED`。
+> 不允许管理员删除自己：返回 `400 STATE_NOT_ALLOWED`。
 
 ---
 
@@ -224,12 +224,17 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 { "deptName": "法务合规部", "managerName": "赵经理", "phone": "010-88880011" }
 ```
 
-### 4.4 DELETE `/departments/{id}`　[ADMIN]
+### 4.4 PUT `/departments/{id}/status`　[ADMIN]
 
-实现为 `status=0`。
+```json
+{ "status": 0 }
+```
 
-- 该部门下还有 `status=1` 的用户 → `400 DEPT_IN_USE`
-- 该部门下还有未完结预约（status in 0,2,3）→ `400 DEPT_IN_USE`
+`1` 启用 / `0` 停用。停用后可随时重新启用；停用时若部门下还有 `status=1` 的用户或未完结预约（status in 0,2,3）→ `409 DEPT_IN_USE`。
+
+### 4.5 DELETE `/departments/{id}`　[ADMIN]
+
+**物理删除部门**。部门下仍有任意账号（含停用）或任意预约记录时拒绝，返回 `409 DEPT_IN_USE`，请改用停用；确认无关联数据后才真正删除行。
 
 ---
 

@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/departments")
@@ -49,10 +50,17 @@ public class DepartmentController {
         return Result.ok();
     }
 
+    @PutMapping("/{id}/status")
+    @RequireRole(RoleConstant.ADMIN)
+    public Result<Void> changeStatus(@PathVariable Long id, @RequestBody Map<String, Integer> body) {
+        departmentService.changeStatus(id, body == null ? null : body.get("status"));
+        return Result.ok();
+    }
+
     @DeleteMapping("/{id}")
     @RequireRole(RoleConstant.ADMIN)
-    public Result<Void> disable(@PathVariable Long id) {
-        departmentService.disable(id);
+    public Result<Void> delete(@PathVariable Long id) {
+        departmentService.delete(id);
         return Result.ok();
     }
 }

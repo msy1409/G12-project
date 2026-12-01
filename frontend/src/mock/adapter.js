@@ -279,7 +279,15 @@ function setUserStatus(d, id, body, user) {
 }
 
 function removeUser(d, id, user) {
-  return setUserStatus(d, id, { status: 0 }, user)
+  const deny = needRole(user, [ROLE.ADMIN])
+  if (deny) return deny
+  const target = d.users.find((u) => u.id === id)
+  if (!target) return bad(404, 'NOT_FOUND')
+  if (target.id === user.id) return bad(400, 'STATE_NOT_ALLOWED')
+  if (d.applies.some((a) => a.createBy === id)) return bad(409, 'USER_IN_USE')
+  d.users = d.users.filter((u) => u.id !== id)
+  saveDb(d)
+  return okay(null)
 }
 
 /* --------------------------- 部门 --------------------------- */
@@ -338,15 +346,32 @@ function updateDept(d, id, body, user) {
   return okay(null)
 }
 
+function setDeptStatus(d, id, body, user) {
+  const deny = needRole(user, [ROLE.ADMIN])
+  if (deny) return deny
+  const target = d.departments.find((x) => x.id === id)
+  if (!target) return bad(404, 'NOT_FOUND')
+  const status = Number(body.status)
+  if (![0, 1].includes(status)) return bad(400, '状态不合法')
+  if (status === 0) {
+    const hasUser = d.users.some((u) => u.deptId === id && u.status === 1)
+    const hasOpenApply = d.applies.some((a) => a.deptId === id && [0, 1, 2, 3].includes(a.status))
+    if (hasUser || hasOpenApply) return bad(409, 'DEPT_IN_USE')
+  }
+  target.status = status
+  saveDb(d)
+  return okay(null)
+}
+
 function removeDept(d, id, user) {
   const deny = needRole(user, [ROLE.ADMIN])
   if (deny) return deny
   const target = d.departments.find((x) => x.id === id)
   if (!target) return bad(404, 'NOT_FOUND')
-  const hasUser = d.users.some((u) => u.deptId === id && u.status === 1)
-  const hasOpenApply = d.applies.some((a) => a.deptId === id && [0, 1, 2, 3].includes(a.status))
-  if (hasUser || hasOpenApply) return bad(400, 'DEPT_IN_USE')
-  target.status = 0
+  const hasUser = d.users.some((u) => u.deptId === id)
+  const hasApply = d.applies.some((a) => a.deptId === id)
+  if (hasUser || hasApply) return bad(409, 'DEPT_IN_USE')
+  d.departments = d.departments.filter((x) => x.id !== id)
   saveDb(d)
   return okay(null)
 }
@@ -766,6 +791,8 @@ function dispatch(config) {
   /* departments */
   if (path === '/departments' && method === 'GET') return listDepartments(d, params)
   if (path === '/departments' && method === 'POST') return createDept(d, body, user)
+  m = /^\/departments\/(\d+)\/status$/.exec(path)
+  if (m && method === 'PUT') return setDeptStatus(d, Number(m[1]), body, user)
   m = /^\/departments\/(\d+)$/.exec(path)
   if (m && method === 'PUT') return updateDept(d, Number(m[1]), body, user)
   if (m && method === 'DELETE') return removeDept(d, Number(m[1]), user)

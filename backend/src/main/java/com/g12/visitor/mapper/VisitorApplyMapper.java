@@ -128,6 +128,14 @@ public interface VisitorApplyMapper extends BaseMapper<VisitorApply> {
             """)
     long countUnfinishedByDept(@Param("deptId") Long deptId);
 
+    /** 部门下的全部预约（含已完结），物理删除部门前的外键守卫 */
+    @Select("SELECT COUNT(1) FROM visitor_apply WHERE dept_id = #{deptId}")
+    long countAllByDept(@Param("deptId") Long deptId);
+
+    /** 账号发起的全部预约（含已完结），物理删除用户前的外键守卫 */
+    @Select("SELECT COUNT(1) FROM visitor_apply WHERE create_by = #{userId}")
+    long countByCreateBy(@Param("userId") Long userId);
+
     /**
      * 乐观锁式状态更新：只有当前状态仍等于 fromStatus 才更新。
      * 返回 0 表示状态已被别人改过（并发冲突）。

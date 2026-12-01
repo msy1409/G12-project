@@ -10,6 +10,7 @@ import com.g12.visitor.dto.UserCreateDTO;
 import com.g12.visitor.dto.UserUpdateDTO;
 import com.g12.visitor.entity.SysUser;
 import com.g12.visitor.mapper.SysUserMapper;
+import com.g12.visitor.mapper.VisitorApplyMapper;
 import com.g12.visitor.vo.UserVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -25,6 +26,7 @@ public class UserService {
     private static final Set<String> ROLES = Set.of(RoleConstant.EMPLOYEE, RoleConstant.AUDITOR, RoleConstant.ADMIN);
 
     private final SysUserMapper userMapper;
+    private final VisitorApplyMapper applyMapper;
 
     public PageResult<UserVO> page(Integer page, Integer size, String keyword, String role, Long deptId, Integer status) {
         int p = PageQuery.page(page);
@@ -80,9 +82,10 @@ public class UserService {
     }
 
     /**
-     * 逻辑删除：status=0，保留历史外键与审计。
+     * 物理删除账号：存在历史预约记录时拒绝（USER_IN_USE），提示改用停用；
+     * 无关联数据时才真正删除行。管理员不能删除自己。
      */
-    public void disable(Long id) {
+    public void delete(Long id) {
         if (AuthContext.get().getId().equals(id)) {
             throw BizException.badRequest(ErrorCode.INVALID_PARAM);
         }
@@ -90,10 +93,10 @@ public class UserService {
         if (user == null) {
             throw BizException.notFound();
         }
-        SysUser patch = new SysUser();
-        patch.setId(id);
-        patch.setStatus(0);
-        userMapper.updateById(patch);
+        if (applyMapper.countByCreateBy(id) > 0) {
+            throw BizException.conflict(ErrorCode.USER_IN_USE);
+        }
+        userMapper.deleteById(id);
     }
 
     /**

@@ -63,8 +63,8 @@ public class UserController {
     }
 
     @DeleteMapping("/{id}")
-    public Result<Void> disable(@PathVariable Long id) {
-        userService.disable(id);
+    public Result<Void> delete(@PathVariable Long id) {
+        userService.delete(id);
         return Result.ok();
     }
 }

@@ -31,6 +31,8 @@ public final class ErrorCode {
     public static final String DEPT_NAME_EXISTS = "DEPT_NAME_EXISTS";
     /** 400 部门下仍有启用用户或未完结预约 */
     public static final String DEPT_IN_USE = "DEPT_IN_USE";
+    /** 409 账号存在历史预约，不能物理删除 */
+    public static final String USER_IN_USE = "USER_IN_USE";
     /** 409 重复入场登记 */
     public static final String DUPLICATE_CHECKIN = "DUPLICATE_CHECKIN";
     /** 400 尚未入场，不能离场 */

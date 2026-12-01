@@ -170,6 +170,6 @@ FROM apply_process_record WHERE apply_id = <预约 id> ORDER BY id;
 - 三种账号都能登录并进入各自工作台：员工 → 我的预约，审核员 → 审核管理，管理员 → 数据统计。
 - 员工/审核员直接访问 `/admin/users`、`/admin/depts`，路由守卫跳 `/403`；后端也会独立校验角色。
 - 管理员用户管理列表返回 12 个账号、部门管理返回 10 个部门，响应均不含 `password`。
-- 用户/部门的写操作（新增、编辑、停用、`USERNAME_EXISTS`、`DEPT_IN_USE`）按契约实现，建议在 C 完成
+- 用户/部门的写操作（新增、编辑、停用/启用、守卫物理删除、`USERNAME_EXISTS`、`USER_IN_USE`、`DEPT_IN_USE`）按契约实现，建议在 C 完成
   Ingress 部署后按 `module1-auth-org.md` 第 4 节清单点测并补截图。
 - 前端菜单隐藏只是体验，真正的权限边界在后端：`@RequireRole` 管角色，Service 层 `dept_id` 管部门范围。

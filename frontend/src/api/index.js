@@ -28,7 +28,7 @@ export const userApi = {
   update: (id, data) => request.put(`/users/${id}`, data),
   // 启用/停用：1 启用，0 停用；停用后该账号立即不能登录
   setStatus: (id, status) => request.put(`/users/${id}/status`, { status }),
-  // 契约实现为逻辑删除（status=0），不是物理删除
+  // 物理删除账号；存在历史预约记录时返回 409 USER_IN_USE，需改用停用
   remove: (id) => request.delete(`/users/${id}`)
 }
 
@@ -39,7 +39,9 @@ export const deptApi = {
   create: (data) => request.post('/departments', data),
   // 只改名称、负责人、电话；deptCode 不允许改
   update: (id, data) => request.put(`/departments/${id}`, data),
-  // 停用部门（status=0）；有启用用户或未完结预约时返回 400 DEPT_IN_USE
+  // 启用(1)/停用(0)；停用时若部门下有启用用户或未完结预约，返回 409 DEPT_IN_USE
+  setStatus: (id, status) => request.put(`/departments/${id}/status`, { status }),
+  // 物理删除部门；部门下仍有账号或预约记录时返回 409 DEPT_IN_USE
   remove: (id) => request.delete(`/departments/${id}`)
 }
 
