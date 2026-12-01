@@ -37,7 +37,7 @@ public final class ErrorCode {
     public static final String NOT_CHECKED_IN = "NOT_CHECKED_IN";
     /** 400 核验码错误 */
     public static final String VERIFY_CODE_INVALID = "VERIFY_CODE_INVALID";
-    /** 400 到访时间距当前不足最小提前量 */
+    /** 400 到访日期为当天，不允许预约，须次日及以后 */
     public static final String VISIT_TIME_TOO_SOON = "VISIT_TIME_TOO_SOON";
     /** 400 离场时间未晚于到访时间 */
     public static final String INVALID_VISIT_RANGE = "INVALID_VISIT_RANGE";

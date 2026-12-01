@@ -248,7 +248,7 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 - `deptId` 默认取当前用户部门，可改（跨部门拜访）。
 - `create_by` = 当前用户 id，`status` 初始 0。
 - 服务端生成 `apply_no`，并写一条 `CREATE` 处理记录 + 一条 `0←∅` 状态审计（`from_status` 用 `-1` 表示新建）。
-- 服务端时间校验：`visitTime` 至少比当前时间晚 60 分钟；`leaveTime` 必须晚于 `visitTime`；到访/离场时段须落在接待时间 `08:00–18:00` 内（提交预约的时刻不限，半夜也可提交，只是不能选半夜时段）。
+- 服务端时间校验：`visitTime` 日期必须晚于当天（最早次日，不能约当天）；`leaveTime` 必须晚于 `visitTime`；到访时段落在 `08:00–18:00` 内，离场最晚不超过 `20:00`（提交预约的时刻不限，半夜也可提交，只是不能选半夜时段）。
 
 响应：
 
@@ -256,7 +256,7 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 { "code": 200, "data": { "id": 101, "applyNo": "AP20261112000001", "status": 0 } }
 ```
 
-错误：`400 VISIT_TIME_TOO_SOON`（提前量不足 60 分钟）、`400 INVALID_VISIT_RANGE`（离场未晚于到访）、`400 OUT_OF_SERVICE_HOURS`（不在 08:00–18:00 接待时段）、`400 INVALID_PARAM`（必填缺失）。
+错误：`400 VISIT_TIME_TOO_SOON`（预约当天，须次日及以后）、`400 INVALID_VISIT_RANGE`（离场未晚于到访）、`400 OUT_OF_SERVICE_HOURS`（到访不在 08:00–18:00 或离场晚于 20:00）、`400 INVALID_PARAM`（必填缺失）。
 
 ### 5.2 GET `/applies/mine`　[EMPLOYEE]
 

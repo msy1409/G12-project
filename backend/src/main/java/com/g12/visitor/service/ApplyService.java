@@ -32,12 +32,10 @@ public class ApplyService {
 
     private static final DateTimeFormatter DAY_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd");
 
-    /** 到访时间至少提前 60 分钟预约，避免访客约一分钟后就到、审核来不及处理 */
-    private static final long ADVANCE_MINUTES = 60;
-
-    /** 接待时段：到访/离场只能约在 08:00–18:00 之间，半夜、清晨、深夜不可约（提交时间不限） */
+    /** 到访接待时段 08:00–18:00；离场最晚可到 20:00（提交时间不限） */
     private static final LocalTime SERVICE_START = LocalTime.of(8, 0);
     private static final LocalTime SERVICE_END = LocalTime.of(18, 0);
+    private static final LocalTime LEAVE_END = LocalTime.of(20, 0);
 
     private final VisitorApplyMapper applyMapper;
     private final ApplyProcessRecordMapper processMapper;
@@ -59,7 +57,8 @@ public class ApplyService {
         if (visitTime == null || leaveTime == null) {
             throw BizException.badRequest(ErrorCode.INVALID_PARAM);
         }
-        if (visitTime.isBefore(LocalDateTime.now().plusMinutes(ADVANCE_MINUTES))) {
+        // 不能预约当天，到访日期必须晚于今天（最早次日）
+        if (!visitTime.toLocalDate().isAfter(LocalDate.now())) {
             throw BizException.badRequest(ErrorCode.VISIT_TIME_TOO_SOON);
         }
         if (!leaveTime.isAfter(visitTime)) {
@@ -68,7 +67,7 @@ public class ApplyService {
         LocalTime visitPart = visitTime.toLocalTime();
         LocalTime leavePart = leaveTime.toLocalTime();
         if (visitPart.isBefore(SERVICE_START) || !visitPart.isBefore(SERVICE_END)
-                || leavePart.isAfter(SERVICE_END)) {
+                || leavePart.isAfter(LEAVE_END)) {
             throw BizException.badRequest(ErrorCode.OUT_OF_SERVICE_HOURS);
         }
         VisitorApply apply = new VisitorApply();

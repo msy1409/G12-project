@@ -71,9 +71,9 @@ export const BIZ_MESSAGE = {
   DUPLICATE_CHECKIN: '该预约已入场，请勿重复登记',
   NOT_CHECKED_IN: '该访客尚未入场，不能登记离场',
   VERIFY_CODE_INVALID: '核验码错误或已使用',
-  VISIT_TIME_TOO_SOON: '到访时间需至少提前 1 小时预约',
+  VISIT_TIME_TOO_SOON: '不能预约当天，请选择次日及以后的到访时间',
   INVALID_VISIT_RANGE: '离场时间必须晚于到访时间',
-  OUT_OF_SERVICE_HOURS: '预约时段需在接待时间 08:00–18:00 内'
+  OUT_OF_SERVICE_HOURS: '到访需在 08:00–18:00，离场最晚不超过 20:00'
 }
 
 export function bizMessage(code, fallback) {

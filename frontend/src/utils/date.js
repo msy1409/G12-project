@@ -32,9 +32,10 @@ export function formatMinutes(minutes) {
   return rest ? `${h} 小时 ${rest} 分钟` : `${h} 小时`
 }
 
-// 用于日期选择器：禁用今天之前的日期
+// 用于日期选择器：禁用今天及之前的日期（预约最早只能选次日）
 export function disabledPastDate(date) {
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  return date.getTime() < today.getTime()
+  const tomorrow = new Date()
+  tomorrow.setHours(0, 0, 0, 0)
+  tomorrow.setDate(tomorrow.getDate() + 1)
+  return date.getTime() < tomorrow.getTime()
 }

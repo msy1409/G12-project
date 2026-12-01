@@ -156,7 +156,7 @@ FROM apply_process_record WHERE apply_id = <预约 id> ORDER BY id;
 | 待审核超时 | 到访时间已过仍未审核，定时任务每分钟扫描 | 0 → 9（TIMEOUT） | 待补 |
 | 未到访超时 | 待到访超过离场时间仍未入场，定时任务标记 | 2 → 5（NO_SHOW） | 待补 |
 | 未离场超时 | 已在场超过离场时间仍未登记离场，定时任务标记 | 3 → 6（OVERTIME_LEAVE） | 待补 |
-| 预约时间不合规 | 到访不足提前 1 小时 / 离场早于到访 / 时段不在 08:00–18:00 | HTTP 400 `VISIT_TIME_TOO_SOON` / `INVALID_VISIT_RANGE` / `OUT_OF_SERVICE_HOURS` | 待补 |
+| 预约时间不合规 | 预约当天 / 离场早于到访 / 到访不在 08:00–18:00 / 离场晚于 20:00 | HTTP 400 `VISIT_TIME_TOO_SOON` / `INVALID_VISIT_RANGE` / `OUT_OF_SERVICE_HOURS` | 待补 |
 | 越权审核 | 用别的部门审核员打开详情 | HTTP 403 | 待补 |
 | 非法流转 | 已离场再入场 | HTTP 400 `STATE_NOT_ALLOWED` | 待补 |
 
