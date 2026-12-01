@@ -24,8 +24,9 @@ export function todayString() {
 }
 
 export function formatMinutes(minutes) {
-  const m = Number(minutes)
-  if (!Number.isFinite(m) || m < 0) return '—'
+  const raw = Number(minutes)
+  if (!Number.isFinite(raw) || raw < 0) return '—'
+  const m = Math.round(raw)
   if (m < 60) return `${m} 分钟`
   const h = Math.floor(m / 60)
   const rest = Math.round(m % 60)
