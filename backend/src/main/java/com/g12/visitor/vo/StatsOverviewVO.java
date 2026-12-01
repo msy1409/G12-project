@@ -10,6 +10,7 @@ public class StatsOverviewVO {
 
     private long todayApplyCount;
     private long pendingCount;
+    private long totalApplyCount;
     private long todayCheckinCount;
     private long monthCheckinCount;
     private double avgStayMinutes;

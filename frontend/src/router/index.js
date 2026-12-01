@@ -38,13 +38,13 @@ const routes = [
         path: 'audit/list',
         name: 'AuditList',
         component: () => import('@/views/AuditList.vue'),
-        meta: { roles: ['AUDITOR', 'ADMIN'], title: '审核管理' }
+        meta: { roles: ['AUDITOR'], title: '审核管理' }
       },
       {
         path: 'audit/:id',
         name: 'AuditDetail',
         component: () => import('@/views/AuditDetail.vue'),
-        meta: { roles: ['AUDITOR', 'ADMIN'], title: '预约详情' }
+        meta: { roles: ['AUDITOR'], title: '预约详情' }
       },
       {
         path: 'gate',

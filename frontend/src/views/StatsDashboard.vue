@@ -110,7 +110,7 @@ import { formatMinutes } from '@/utils/date'
  * 数据统计页（模块三 · 门岗统计）
  *
  * 后端接口（StatsController）：
- *   GET /api/stats/overview         总览卡片：今日预约 / 待审核 / 今日到访 / 本月到访 / 平均停留
+ *   GET /api/stats/overview         总览卡片：今日预约 / 总预约数 / 今日到访 / 本月到访 / 平均停留
  *   GET /api/stats/trend?days=N     近 N 天预约与到访趋势（N = 7 / 14 / 30）
  *   GET /api/stats/department       部门统计明细（仅 ADMIN，审核员调用返回 403）
  *
@@ -130,6 +130,7 @@ const days = ref(7)
 const overview = reactive({
   todayApplyCount: 0,
   pendingCount: 0,
+  totalApplyCount: 0,
   todayCheckinCount: 0,
   monthCheckinCount: 0,
   avgStayMinutes: 0
@@ -147,10 +148,10 @@ const cards = computed(() => [
     accent: '#dbeafe'
   },
   {
-    label: '待审核',
-    value: overview.pendingCount,
+    label: '总预约数',
+    value: overview.totalApplyCount,
     unit: '单',
-    foot: 'status = 0，审核员核心待办',
+    foot: '全部状态的预约单总数',
     accent: '#fef3c7'
   },
   {

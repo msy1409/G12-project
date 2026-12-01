@@ -23,6 +23,8 @@ public interface StatsMapper {
               (SELECT COUNT(1) FROM visitor_apply
                 WHERE status = 0
                   AND (#{deptId} IS NULL OR dept_id = #{deptId})) AS pendingCount,
+              (SELECT COUNT(1) FROM visitor_apply
+                WHERE (#{deptId} IS NULL OR dept_id = #{deptId})) AS totalApplyCount,
               (SELECT COUNT(1) FROM visitor_record r
                 LEFT JOIN visitor_apply a ON r.apply_id = a.id
                 WHERE DATE(r.checkin_time) = CURDATE()

@@ -48,8 +48,8 @@
 | 查看本人预约 | ✅ | — | — |
 | 取消本人预约 | ✅（仅 0/2 状态） | ❌ | ✅（任意单） |
 | 查看本部门预约 | ❌ | ✅ | ✅ |
-| 审核 / 驳回（本部门） | ❌ | ✅ | ✅ |
-| 审批通过即出核验码 | ❌ | ✅ | ✅ |
+| 审核 / 驳回（本部门） | ❌ | ✅ | ❌ |
+| 审批通过即出核验码 | ❌ | ✅ | ❌ |
 | 门岗核验入场 / 离场 | ❌ | ❌ | ✅（全部） |
 | 查看全部预约 | ❌ | ❌ | ✅ |
 | 用户增删改查 | ❌ | ❌ | ✅ |
@@ -219,7 +219,8 @@ public void transit(Long applyId, int toStatus, String action, Long operatorId, 
 | 指标 | 口径 | 来源 |
 |---|---|---|
 | 今日预约数 | `visitor_apply` 中 `DATE(create_time)=CURDATE()` 的条数 | `/stats/overview` |
-| 待审核数 | `status=0` 的条数 | `/stats/overview` |
+| 总预约数 | `visitor_apply` 全部状态的条数 | `/stats/overview` |
+| 待审核数 | `status=0` 的条数（审核员待办口径） | `/stats/overview` |
 | 今日到访数 | `visitor_record` 中 `DATE(checkin_time)=CURDATE()` 的条数 | `/stats/overview` |
 | 本月到访数 | `visitor_record` 中 `checkin_time` 在本月内的条数 | `/stats/overview` |
 | 平均停留时长 | `AVG(TIMESTAMPDIFF(MINUTE, checkin_time, checkout_time))`，只算已离场的 | `/stats/overview` |

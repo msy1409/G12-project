@@ -673,6 +673,7 @@ function overview(d, user) {
   return okay({
     todayApplyCount: applies.filter((a) => dateOf(a.createTime) === today).length,
     pendingCount: applies.filter((a) => a.status === 0).length,
+    totalApplyCount: applies.length,
     todayCheckinCount: records.filter((r) => dateOf(r.checkinTime) === today).length,
     monthCheckinCount: records.filter((r) => dateOf(r.checkinTime).slice(0, 7) === month).length,
     avgStayMinutes: avg

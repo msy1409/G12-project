@@ -135,7 +135,6 @@ const menus = computed(() => {
     ]
   }
   return [
-    { path: '/audit/list', label: '预约审核', icon: ICONS.audit, badge: true },
     { path: '/gate', label: '门岗核验', icon: ICONS.gate },
     { path: '/stats', label: '数据统计', icon: ICONS.stats },
     { path: '/admin/users', label: '用户管理', icon: ICONS.users },
@@ -155,7 +154,7 @@ function isActive(item) {
 }
 
 async function loadPendingBadge() {
-  if (![ROLES.AUDITOR, ROLES.ADMIN].includes(store.role)) return
+  if (store.role !== ROLES.AUDITOR) return
   try {
     const data = await auditApi.pending({ page: 1, size: 1 })
     pendingCount.value = data.total || 0

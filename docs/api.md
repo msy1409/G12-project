@@ -314,7 +314,7 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 
 ## 6. 审核 `audit`（4 个）
 
-### 6.1 GET `/applies/pending`　[AUDITOR, ADMIN]
+### 6.1 GET `/applies/pending`　[AUDITOR]
 
 待审核列表（`status=0`）。AUDITOR 自动限定本部门。
 
@@ -329,7 +329,7 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
     "total": 1, "page": 1, "size": 10 } }
 ```
 
-### 6.2 PUT `/applies/{id}/approve`　[AUDITOR, ADMIN]
+### 6.2 PUT `/applies/{id}/approve`　[AUDITOR]
 
 **0→2**，审批通过的同时生成 6 位数字核验码并随结果返回；审批与发码合并为一步，无单独手动发码接口。
 
@@ -341,7 +341,7 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 
 错误：`400 STATE_NOT_ALLOWED`（当前不是 0）、`403 DEPT_SCOPE_DENIED`（跨部门）。
 
-### 6.3 PUT `/applies/{id}/reject`　[AUDITOR, ADMIN]
+### 6.3 PUT `/applies/{id}/reject`　[AUDITOR]
 
 0→9，`action=REJECT`。
 
@@ -351,11 +351,11 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 
 `reason` 必填，最长 255。响应：`{ "code": 200, "data": { "status": 9 } }`
 
-### 6.3 GET `/applies`　[AUDITOR, ADMIN]
+### 6.4 GET `/applies`　[AUDITOR, ADMIN]
 
-审核记录查询（全量，不限状态）。
+预约记录查询（全量，不限状态）。AUDITOR 自动限定本部门；ADMIN 供门岗核验页查单使用。
 
-查询参数：`status`、`deptId`（仅 ADMIN 有效）、`keyword`（访客名/手机号/单号）、`startDate`、`endDate`、`page`、`size`
+查询参数：`status`、`keyword`（访客名/手机号/单号）、`startDate`、`endDate`、`page`、`size`
 
 响应结构同 6.1，额外带 `status` 和 `verifyCode` 字段。
 
@@ -426,6 +426,7 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 { "code": 200, "data": {
     "todayApplyCount": 5,
     "pendingCount": 3,
+    "totalApplyCount": 27,
     "todayCheckinCount": 2,
     "monthCheckinCount": 38,
     "avgStayMinutes": 62.5
@@ -434,6 +435,7 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 
 - `avgStayMinutes`：`AVG(TIMESTAMPDIFF(MINUTE, checkin_time, checkout_time))`，无数据返回 0。
 - `pendingCount`：`status=0` 的条数——这是给审核员看的核心指标。
+- `totalApplyCount`：全部状态的预约单总数，对应总览「总预约数」卡片。
 
 ### 8.2 GET `/stats/trend?days=7`　[AUDITOR, ADMIN]
 
@@ -482,8 +484,8 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 | Login | `/login` | 公开 | 1.1 login、1.2 me |
 | ApplyNew | `/apply/new` | EMPLOYEE | 5.1 新建、4.1 部门下拉 |
 | MyApplies | `/apply/mine` | EMPLOYEE | 5.2 我的、5.3 详情、5.4 取消 |
-| AuditList | `/audit/list` | AUDITOR/ADMIN | 6.1 待审核、6.2 approve、6.3 reject |
-| AuditDetail | `/audit/:id` | AUDITOR/ADMIN | 5.3 详情、6.2 approve、6.3 reject、6.3 记录 |
+| AuditList | `/audit/list` | AUDITOR | 6.1 待审核、6.2 approve、6.3 reject |
+| AuditDetail | `/audit/:id` | AUDITOR | 5.3 详情、6.2 approve、6.3 reject、6.3 记录 |
 | GateCheck | `/gate` | ADMIN | 7.1 checkin、7.2 checkout、7.3 records |
 | AdminUsers | `/admin/users` | ADMIN | 3.1–3.5、4.1 部门下拉 |
 | AdminDepts | `/admin/depts` | ADMIN | 4.1–4.4 |

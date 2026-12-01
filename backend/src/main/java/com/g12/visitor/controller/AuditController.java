@@ -29,6 +29,7 @@ public class AuditController {
     private final AuditService auditService;
 
     @GetMapping("/pending")
+    @RequireRole({RoleConstant.AUDITOR})
     public Result<PageResult<ApplyListItemVO>> pending(@RequestParam(required = false) Integer page,
                                                        @RequestParam(required = false) Integer size,
                                                        @RequestParam(required = false) String keyword) {
@@ -46,11 +47,13 @@ public class AuditController {
     }
 
     @PutMapping("/{id}/approve")
+    @RequireRole({RoleConstant.AUDITOR})
     public Result<Map<String, String>> approve(@PathVariable Long id, @RequestBody(required = false) RemarkDTO dto) {
         return Result.ok(Map.of("verifyCode", auditService.approve(id, dto == null ? null : dto.pick())));
     }
 
     @PutMapping("/{id}/reject")
+    @RequireRole({RoleConstant.AUDITOR})
     public Result<Void> reject(@PathVariable Long id, @Valid @RequestBody RejectDTO dto) {
         auditService.reject(id, dto.getReason());
         return Result.ok();
