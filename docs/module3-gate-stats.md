@@ -18,9 +18,10 @@
 
 ```
 0 待审核 ──approve 出码──→ 2 待到访 ──checkin──→ 3 已到访 ──checkout──→ 4 已离开
-                              │
+                              │                   │
                               ├──cancel / TIMEOUT──→ 9 驳回/取消
                               └──NO_SHOW（超时未入场）──→ 5 超时未到访
+                                                    └──OVERTIME_LEAVE（超时未离场）──→ 6 超时未离场
 ```
 
 - 入场：`verifyCode` 为 6 位数字，必须命中「status=2」且未过期的预约单；成功后写 `visitor_record.checkin_time`。

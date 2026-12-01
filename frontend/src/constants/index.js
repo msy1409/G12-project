@@ -22,7 +22,7 @@ export const ROLE_TAG_TYPE = {
   ADMIN: 'danger'
 }
 
-// 0 待审核 / 1 审核通过（历史遗留）/ 2 待到访 / 3 已到访 / 4 已离开 / 5 超时未到访 / 9 驳回或取消
+// 0 待审核 / 1 审核通过（历史遗留）/ 2 待到访 / 3 已到访 / 4 已离开 / 5 超时未到访 / 6 超时未离场 / 9 驳回或取消
 export const STATUS = {
   0: { label: '待审核', type: 'warning', color: '#d97706', bg: '#fef3c7' },
   1: { label: '审核通过', type: 'primary', color: '#2563eb', bg: '#dbeafe' },
@@ -30,6 +30,7 @@ export const STATUS = {
   3: { label: '已到访', type: 'warning', color: '#b45309', bg: '#fde68a' },
   4: { label: '已离开', type: 'info', color: '#475569', bg: '#e2e8f0' },
   5: { label: '超时未到访', type: 'danger', color: '#dc2626', bg: '#fee2e2' },
+  6: { label: '超时未离场', type: 'danger', color: '#dc2626', bg: '#fee2e2' },
   9: { label: '驳回/取消', type: 'danger', color: '#dc2626', bg: '#fee2e2' }
 }
 
@@ -47,7 +48,8 @@ export const ACTION_LABEL = {
   CHECKOUT: '离场登记',
   CANCEL: '取消预约',
   TIMEOUT: '超时自动取消',
-  NO_SHOW: '超时未到访'
+  NO_SHOW: '超时未到访',
+  OVERTIME_LEAVE: '超时未离场'
 }
 
 export const GATE_OPTIONS = ['东门-01', '东门-02', '南门-01', '南门-02', '北门-01']
@@ -68,7 +70,10 @@ export const BIZ_MESSAGE = {
   DEPT_IN_USE: '该部门仍在使用中，不能停用',
   DUPLICATE_CHECKIN: '该预约已入场，请勿重复登记',
   NOT_CHECKED_IN: '该访客尚未入场，不能登记离场',
-  VERIFY_CODE_INVALID: '核验码错误或已使用'
+  VERIFY_CODE_INVALID: '核验码错误或已使用',
+  VISIT_TIME_TOO_SOON: '到访时间需至少提前 1 小时预约',
+  INVALID_VISIT_RANGE: '离场时间必须晚于到访时间',
+  OUT_OF_SERVICE_HOURS: '预约时段需在接待时间 08:00–18:00 内'
 }
 
 export function bizMessage(code, fallback) {

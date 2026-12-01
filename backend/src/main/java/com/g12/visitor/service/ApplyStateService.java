@@ -31,7 +31,7 @@ public class ApplyStateService {
     private final ApplyProcessRecordMapper processMapper;
 
     /**
-     * 合法流转：0→2（通过并发码）、0→9、2→3、2→9、3→4；历史遗留的 1 可取消到 9。
+     * 合法流转：0→2（通过并发码）、0→9、2→3、2→9、3→4、3→6（超时未离场）、2→5（超时未到访）；历史遗留的 1 可取消到 9。
      */
     @Transactional(rollbackFor = Exception.class)
     public void transit(VisitorApply apply, int fromStatus, int toStatus, String action, String remark) {

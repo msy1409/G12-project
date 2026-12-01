@@ -81,10 +81,10 @@ kubectl get pods,svc,ingress,pvc,hpa -n enterprise-g12
 
 ## 关键约定
 
-- 接口数 **28**；`approve` 只做 0→1，`verify-code` 单独做 1→2。
-- 状态机：`0→{1,9}`、`1→{2,9}`、`2→{3,9}`、`3→{4}`，4 与 9 为终态。
+- 接口数 **28**；`approve` 审批通过即 0→2 并同时生成 6 位核验码，不提供单独发码接口。
+- 状态机：`0→{2,9}`、`2→{3,5,9}`、`3→{4,6}`；4、5、6、9 为终态（5 超时未到访、6 超时未离场）。
 - 每次状态变更必须同事务写 `biz_status_change_log` + `apply_process_record`。
-- 命名：Namespace `enterprise-g12`、Host `g12.course.local`、镜像 `g12-web:v1` / `g12-api:v1` / `g12-api:v2`、库 `ctts_g12`。
+- 命名：Namespace `enterprise-g12`、Host `g12.course.local`、镜像 `g12-api`（后端）/ `g12-web`（前端）、库 `ctts_g12`。
 - 敏感项（口令、JWT 密钥）只走环境变量/Secret，不进代码、不进 yaml 明文。
 - 后端 Service 与前端 `BACKEND_PORT` 统一 **8080**；探针路径 `/api/actuator/health`。
 

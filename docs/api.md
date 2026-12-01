@@ -55,7 +55,7 @@ Authorization: Bearer <jwt>
 
 具体业务码放在 `message` 里，取值固定：
 
-`STATE_NOT_ALLOWED`、`INVALID_CREDENTIALS`、`USER_DISABLED`、`TOKEN_EXPIRED`、`FORBIDDEN`、`DEPT_SCOPE_DENIED`、`NOT_FOUND`、`USERNAME_EXISTS`、`DEPT_NAME_EXISTS`、`DEPT_IN_USE`、`DUPLICATE_CHECKIN`、`NOT_CHECKED_IN`、`VERIFY_CODE_INVALID`。
+`STATE_NOT_ALLOWED`、`INVALID_CREDENTIALS`、`USER_DISABLED`、`TOKEN_EXPIRED`、`FORBIDDEN`、`DEPT_SCOPE_DENIED`、`NOT_FOUND`、`USERNAME_EXISTS`、`DEPT_NAME_EXISTS`、`DEPT_IN_USE`、`DUPLICATE_CHECKIN`、`NOT_CHECKED_IN`、`VERIFY_CODE_INVALID`、`VISIT_TIME_TOO_SOON`、`INVALID_VISIT_RANGE`、`OUT_OF_SERVICE_HOURS`。
 
 ### 1.5 分页
 
@@ -248,6 +248,7 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 - `deptId` 默认取当前用户部门，可改（跨部门拜访）。
 - `create_by` = 当前用户 id，`status` 初始 0。
 - 服务端生成 `apply_no`，并写一条 `CREATE` 处理记录 + 一条 `0←∅` 状态审计（`from_status` 用 `-1` 表示新建）。
+- 服务端时间校验：`visitTime` 至少比当前时间晚 60 分钟；`leaveTime` 必须晚于 `visitTime`；到访/离场时段须落在接待时间 `08:00–18:00` 内（提交预约的时刻不限，半夜也可提交，只是不能选半夜时段）。
 
 响应：
 
@@ -255,7 +256,7 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 { "code": 200, "data": { "id": 101, "applyNo": "AP20261112000001", "status": 0 } }
 ```
 
-错误：`400`（`visitTime` 早于当前时间）。
+错误：`400 VISIT_TIME_TOO_SOON`（提前量不足 60 分钟）、`400 INVALID_VISIT_RANGE`（离场未晚于到访）、`400 OUT_OF_SERVICE_HOURS`（不在 08:00–18:00 接待时段）、`400 INVALID_PARAM`（必填缺失）。
 
 ### 5.2 GET `/applies/mine`　[EMPLOYEE]
 
@@ -499,5 +500,6 @@ JWT 无状态，服务端不做黑名单，仅返回成功让前端统一清 tok
 | PUT `/applies/{id}/cancel` | CANCEL | 0/2→9 | ✅ | ✅ |
 | 定时任务（系统） | TIMEOUT | 0→9（到访时间已过未审核） | ✅ | ✅ |
 | 定时任务（系统） | NO_SHOW | 2→5（离场时间已过未入场） | ✅ | ✅ |
+| 定时任务（系统） | OVERTIME_LEAVE | 3→6（离场时间已过未离场） | ✅ | ✅ |
 
-主链路状态：`0 待审核 → 2 待到访 → 3 已到访 → 4 已离开`；异常终态 `9 驳回/取消`，超时未到访 `5`，每一步都停在库里，可以逐条演示。
+主链路状态：`0 待审核 → 2 待到访 → 3 已到访 → 4 已离开`；异常终态 `9 驳回/取消`，超时未到访 `5`、超时未离场 `6`，每一步都停在库里，可以逐条演示。

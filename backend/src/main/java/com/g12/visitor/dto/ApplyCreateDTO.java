@@ -31,5 +31,6 @@ public class ApplyCreateDTO {
     @NotNull(message = "来访时间不能为空")
     private LocalDateTime visitTime;
 
+    @NotNull(message = "离开时间不能为空")
     private LocalDateTime leaveTime;
 }

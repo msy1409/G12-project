@@ -97,9 +97,9 @@ erDiagram
 | `host_name` | VARCHAR(32) | 是 | NULL | 被访人姓名 |
 | `visit_reason` | VARCHAR(255) | 是 | NULL | 来访事由 |
 | `visit_time` | DATETIME | 否 | — | 预计到访时间 |
-| `leave_time` | DATETIME | 是 | NULL | 预计离开时间 |
+| `leave_time` | DATETIME | 否 | — | 预计离开时间，须晚于到访时间 |
 | `verify_code` | VARCHAR(6) | 是 | NULL | 6 位核验码，审批通过（进入状态 2）时生成 |
-| `status` | TINYINT | 否 | 0 | 0 待审核 / 1 审核通过（历史遗留）/ 2 待到访 / 3 已到访 / 4 已离开 / 5 超时未到访 / 9 驳回或取消 |
+| `status` | TINYINT | 否 | 0 | 0 待审核 / 1 审核通过（历史遗留）/ 2 待到访 / 3 已到访 / 4 已离开 / 5 超时未到访 / 6 超时未离场 / 9 驳回或取消 |
 | `create_by` | BIGINT UNSIGNED | 否 | — | 预约发起人（员工），外键 |
 | `create_time` | DATETIME | 否 | CURRENT_TIMESTAMP | 创建时间 |
 | `update_time` | DATETIME | 否 | CURRENT_TIMESTAMP ON UPDATE | 更新时间 |
@@ -140,7 +140,7 @@ erDiagram
 |---|---|---|---|---|
 | `id` | BIGINT UNSIGNED | 否 | AUTO_INCREMENT | 主键 |
 | `apply_id` | BIGINT UNSIGNED | 否 | — | 关联预约单，外键 |
-| `action` | VARCHAR(32) | 否 | — | `CREATE`/`APPROVE`/`REJECT`/`CHECKIN`/`CHECKOUT`/`CANCEL`/`TIMEOUT`/`NO_SHOW`（`VERIFY_CODE` 仅历史日志保留） |
+| `action` | VARCHAR(32) | 否 | — | `CREATE`/`APPROVE`/`REJECT`/`CHECKIN`/`CHECKOUT`/`CANCEL`/`TIMEOUT`/`NO_SHOW`/`OVERTIME_LEAVE`（`VERIFY_CODE` 仅历史日志保留） |
 | `operator_id` | BIGINT UNSIGNED | 否 | — | 操作人 ID |
 | `operator_name` | VARCHAR(32) | 否 | — | 操作人姓名（冗余，防用户改名后无法追溯） |
 | `operator_role` | VARCHAR(20) | 否 | — | 操作人角色，记录操作时的角色 |
@@ -181,18 +181,20 @@ erDiagram
 | 3 | 已到访 | 门卫核验码通过并登记入场 | `CHECKIN` |
 | 4 | 已离开 | 离场登记完成 | `CHECKOUT` |
 | 5 | 超时未到访 | 待到访超过预约离场时间仍未入场，定时任务标记 | `NO_SHOW` |
+| 6 | 超时未离场 | 已在场超过预约离场时间仍未登记离场，定时任务标记 | `OVERTIME_LEAVE` |
 | 9 | 驳回/取消 | 异常终态 | `REJECT` / `CANCEL` / `TIMEOUT` |
 
 **允许流转表**（不在表内的转移一律 `400 STATE_NOT_ALLOWED`）：
 
-| from \ to | 2 | 3 | 4 | 5 | 9 |
-|---|---|---|---|---|---|
-| 0 待审核 | ✅（approve 出码） | — | — | — | ✅（reject / cancel / TIMEOUT） |
-| 2 待到访 | — | ✅ | — | ✅（NO_SHOW） | ✅（取消） |
-| 3 已到访 | — | — | ✅ | — | — |
-| 4 已离开 | — | — | — | — | — |
-| 5 超时未到访 | — | — | — | — | — |
-| 9 驳回/取消 | — | — | — | — | — |
+| from \ to | 2 | 3 | 4 | 5 | 6 | 9 |
+|---|---|---|---|---|---|---|
+| 0 待审核 | ✅（approve 出码） | — | — | — | — | ✅（reject / cancel / TIMEOUT） |
+| 2 待到访 | — | ✅ | — | ✅（NO_SHOW） | — | ✅（取消） |
+| 3 已到访 | — | — | ✅ | — | ✅（OVERTIME_LEAVE） | — |
+| 4 已离开 | — | — | — | — | — | — |
+| 5 超时未到访 | — | — | — | — | — | — |
+| 6 超时未离场 | — | — | — | — | — | — |
+| 9 驳回/取消 | — | — | — | — | — | — |
 
 > 表里 `2 → 9` 是「访客未按约到访，取消」的场景；`3 → 9`、`4 → 9` 不允许，人已经来了不能倒回去。`1` 为历史遗留状态，只可取消到 `9`，不再作为新流程入口。
 
@@ -216,6 +218,7 @@ erDiagram
 | `CANCEL` | 取消预约 | ✅ | ✅（0/2→9） |
 | `TIMEOUT` | 待审核超时，系统自动取消 | ✅ | ✅（0→9） |
 | `NO_SHOW` | 待到访超时未入场，系统标记 | ✅ | ✅（2→5） |
+| `OVERTIME_LEAVE` | 已在场超时未离场，系统标记 | ✅ | ✅（3→6） |
 | `VERIFY_CODE` | 旧版手动发码（仅历史日志保留，新流程已并入 `APPROVE`） | 历史 | 历史（1→2） |
 
 ---

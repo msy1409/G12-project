@@ -107,7 +107,7 @@
         <div class="card card-pad tips">
           <h3 class="section-title">填写提示</h3>
           <ul>
-            <li>预计到访时间必须晚于当前时间，离开时间必须晚于到访时间。</li>
+            <li>到访时间需至少提前 1 小时选择，到访/离场时段在 08:00–18:00 内，离开时间晚于到访时间。</li>
             <li>被访部门默认取你的部门，可改为跨部门拜访。</li>
             <li>提交成功后，在「我的预约」里可查看状态、核验码并取消未开始的预约。</li>
             <li>审批通过的同时自动生成核验码，无需再单独操作。</li>
@@ -168,8 +168,12 @@ const rules = {
     {
       validator: (rule, value, callback) => {
         const date = parseDate(value)
-        if (date && date.getTime() < Date.now()) callback(new Error('到访时间不能早于当前时间'))
-        else callback()
+        if (!date) return callback()
+        const earliest = Date.now() + 60 * 60 * 1000
+        if (date.getTime() < earliest) return callback(new Error('到访时间需至少提前 1 小时预约'))
+        const mins = date.getHours() * 60 + date.getMinutes()
+        if (mins < 8 * 60 || mins >= 18 * 60) return callback(new Error('到访时段需在 08:00–18:00 内'))
+        callback()
       },
       trigger: 'change'
     }
@@ -180,8 +184,12 @@ const rules = {
       validator: (rule, value, callback) => {
         const start = parseDate(form.visitTime)
         const end = parseDate(value)
-        if (start && end && end.getTime() <= start.getTime()) callback(new Error('离开时间必须晚于到访时间'))
-        else callback()
+        if (start && end && end.getTime() <= start.getTime()) return callback(new Error('离开时间必须晚于到访时间'))
+        if (end) {
+          const mins = end.getHours() * 60 + end.getMinutes()
+          if (mins > 18 * 60) return callback(new Error('离场时段需在 18:00 前'))
+        }
+        callback()
       },
       trigger: 'change'
     }

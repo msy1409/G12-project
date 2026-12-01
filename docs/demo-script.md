@@ -32,7 +32,7 @@ kubectl get ingress -n enterprise-g12
 |---|---|---|---|
 | ① 项目与架构 | 0:00–0:40 | PPT 封面 + 架构图；浏览器首页 | Vue3 + Element Plus 前端，Spring Boot 后端，MySQL 6 张表；27 个业务接口；前后端经 Nginx / Ingress 反代，JWT 鉴权 |
 | ② 集群与部署 | 0:40–1:40 | `kubectl get nodes,pods,svc,pvc,hpa,ingress`；`docker images` / 节点 containerd 镜像清单 | k8s 资源齐全：Namespace、ConfigMap、Secret 结构、PV/PVC、Deployment/Service、Ingress、HPA；镜像 `g12-web:v1`、`g12-api:v1/v2`，版本标签非 latest |
-| ③ 业务全流程 | 1:40–3:10 | 浏览器走 4 步链路，穿插详情抽屉里的处理记录与状态审计 | 三角色权限隔离；状态机 0/2/3/4/5/9；核验码 6 位；越权 403、非法流转 400 |
+| ③ 业务全流程 | 1:40–3:10 | 浏览器走 4 步链路，穿插详情抽屉里的处理记录与状态审计 | 三角色权限隔离；状态机 0/2/3/4/5/6/9；核验码 6 位；越权 403、非法流转 400 |
 | ④ 发布回滚与扩缩容 | 3:10–4:10 | `rollout history`、v1→v2、异常发布 v999、`rollout undo`；`kubectl scale` 3→2；`get hpa` / `top pods` | 发布可观察、可回滚；手动扩缩容即时生效；HPA 基于 metrics-server 的 CPU 指标，requests.cpu 是利用率计算前提 |
 | ⑤ 故障复盘收口 | 4:10–5:00 | F2 现象 502 → Endpoints 为空 → selector/标签不一致 → 最小修复 → Endpoints 恢复；最后回到首页与 PPT 总结页 | 排查路径：现象 → 状态检查 → 日志/Events 证据 → 根因 → 最小修复 → 恢复验证 → 预防措施；事件编号 `INC-G12-001` |
 

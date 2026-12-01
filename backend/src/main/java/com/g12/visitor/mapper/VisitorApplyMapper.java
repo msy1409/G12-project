@@ -118,6 +118,10 @@ public interface VisitorApplyMapper extends BaseMapper<VisitorApply> {
     @Select("SELECT * FROM visitor_apply WHERE status = 2 AND leave_time < #{now}")
     List<VisitorApply> selectExpiredWaiting(@Param("now") LocalDateTime now);
 
+    /** 已在场且预约离场时间已过仍未登记离场：定时任务标记超时未离场 */
+    @Select("SELECT * FROM visitor_apply WHERE status = 3 AND leave_time < #{now}")
+    List<VisitorApply> selectExpiredCheckedIn(@Param("now") LocalDateTime now);
+
     @Select("""
             SELECT COUNT(1) FROM visitor_apply
             WHERE dept_id = #{deptId} AND status IN (0,1,2,3)

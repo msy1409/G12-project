@@ -37,6 +37,12 @@ public final class ErrorCode {
     public static final String NOT_CHECKED_IN = "NOT_CHECKED_IN";
     /** 400 核验码错误 */
     public static final String VERIFY_CODE_INVALID = "VERIFY_CODE_INVALID";
+    /** 400 到访时间距当前不足最小提前量 */
+    public static final String VISIT_TIME_TOO_SOON = "VISIT_TIME_TOO_SOON";
+    /** 400 离场时间未晚于到访时间 */
+    public static final String INVALID_VISIT_RANGE = "INVALID_VISIT_RANGE";
+    /** 400 所选时段不在接待时间内 */
+    public static final String OUT_OF_SERVICE_HOURS = "OUT_OF_SERVICE_HOURS";
     /** 500 未预期异常 */
     public static final String INTERNAL_ERROR = "INTERNAL_ERROR";
 }
