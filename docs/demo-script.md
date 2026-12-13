@@ -14,12 +14,13 @@ kubectl get ingress -n enterprise-g12
 - 5 个业务 Pod 全部 `Running`；`g12-mysql` / `g12-frontend` / `g12-backend` 三个 Service 存在；MySQL PVC `Bound`；HPA `g12-backend-hpa` minReplicas 2 / maxReplicas 4。
 - 浏览器可打开 `g12.course.local`（本机 hosts 已解析）；不通则 `kubectl port-forward` 后走本机端口访问。
 - 演示账号密码统一 `123456`：`admin`（管理员）、`auditor01`（审核员·技术研发部）、`emp01`（员工）。
+- 副本与 HPA 口径：清单设计为后端 `replicas: 2`、HPA `minReplicas 2 / maxReplicas 4`（见 `k8s/06-backend.yaml`、`k8s/09-hpa.yaml`）；本地 4 核演示栈因双 JVM 冷启动资源紧张，临时降为后端单副本保演示，HPA 与多副本在资源充足环境按清单 apply 即生效。
 
 ## 1. 现场演示分镜（约 2 分钟）
 
 | 时段 | 画面 / 命令 | 讲稿要点 | 对应证据 |
 |---|---|---|---|
-| 0:00–0:30 集群概览 | 终端执行 `kubectl get pods,svc,pvc,hpa -n enterprise-g12`，再 `kubectl get ingress` | 单节点 k3s 跑起整套：前端、后端两副本、MySQL；Service 集群内互通；MySQL 用 RWO PVC 持久化；后端挂 HPA，目标 CPU 60%；Ingress 按域名 `g12.course.local` 路由到前端 | `evidence/03-k8s-deploy/05-get-all.md`、`09-ingress-route.md`、`03-pvc-bound.md` |
+| 0:00–0:30 集群概览 | 终端执行 `kubectl get pods,svc,pvc,hpa -n enterprise-g12`，再 `kubectl get ingress` | 单节点 k3s 跑起整套：前端、后端（清单 2 副本）、MySQL；Service 集群内互通；MySQL 用 RWO PVC 持久化；后端挂 HPA，目标 CPU 60%；Ingress 按域名 `g12.course.local` 路由到前端（本地演示栈临时单副本，口径见 §0 备注） | `evidence/03-k8s-deploy/05-get-all.md`、`09-ingress-route.md`、`03-pvc-bound.md` |
 | 0:30–1:00 登录与角色边界 | 浏览器 `admin` 登录，看审核列表与统计总览；切到 `auditor01` 只显示本部门单 | 三种角色：员工发起/取消本人预约，审核员只做本部门审批（通过即出核验码），门岗核验与全局统计归管理员；菜单隐藏只是体验，路由守卫 + 后端 `@RequireRole` + 部门校验才是边界；跨部门访问返回 403 | `evidence/business-flow/03-dept-scope-403.md`、PPT 第 3 页 |
 | 1:00–1:40 业务主流程 | 按 员工提交 → 审核通过即出码 → 凭码入场 → 登记离场 走一条单；页面状态 0→2→3→4 | 预约状态机受控：`approve` 校验 0 后生成核验码并 0→2；非法流转后端返回 400 `STATE_NOT_ALLOWED`；每次变更同事务写 `biz_status_change_log` + `apply_process_record`；超时单由定时任务自动收口 | `evidence/business-flow/01-employee-submit` … `05-gate-checkout`；`docs/business-flow-record.md` |
 | 1:40–2:00 运维与证据收口 | 切到终端或直接指证据目录：发布 v1→v2、异常发布回滚、手动扩缩容、HPA、F2 故障复盘 | 镜像多阶段构建；后端 v1→v2 用 `kubectl set image` + `rollout` 观察；异常发布后 `rollout undo` 回滚；HPA 压测观察扩容；F2（Service selector 与 Pod 标签不一致、Endpoints 为空）已按七段复盘结案 | `evidence/05-release-rollback/`、`06-hpa/`、`07-incident/` |
