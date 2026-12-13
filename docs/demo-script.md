@@ -1,7 +1,7 @@
 # 答辩演示脚本（demo-script.md）
 
-> 适用：G12 访客预约与到访核验平台 · 小组现场演示 + 可选演示视频。
-> 依据：《02-Docker-期末考查方案》与课程纪要——现场小组演示约 2 分钟；录屏视频为可选留档，课程纪要明确期中报告无需录屏，未强制交付视频。
+> 适用：G12 访客预约与到访核验平台 · 小组现场演示 + 5 分钟演示视频。
+> 依据：《02-Docker-期末考查方案》第八节「提交物与目录」——PPT 与 5 分钟左右的演示视频为必交交付物；现场小组演示约 2 分钟，视频按第 2 节分镜录制。
 > 环境：k3s v1.28.2+k3s1 单节点，namespace `enterprise-g12`；业务 Pod 5 个 Running；库 `ctts_g12`，种子数据已由 `schema.sql` + `seed.sql` 重灌。
 
 ## 0. 演示前自检（1 分钟内完成，不在正式演示里讲）
@@ -24,13 +24,13 @@ kubectl get ingress -n enterprise-g12
 | 1:00–1:40 业务主流程 | 按 员工提交 → 审核通过即出码 → 凭码入场 → 登记离场 走一条单；页面状态 0→2→3→4 | 预约状态机受控：`approve` 校验 0 后生成核验码并 0→2；非法流转后端返回 400 `STATE_NOT_ALLOWED`；每次变更同事务写 `biz_status_change_log` + `apply_process_record`；超时单由定时任务自动收口 | `evidence/business-flow/01-employee-submit` … `05-gate-checkout`；`docs/business-flow-record.md` |
 | 1:40–2:00 运维与证据收口 | 切到终端或直接指证据目录：发布 v1→v2、异常发布回滚、手动扩缩容、HPA、F2 故障复盘 | 镜像多阶段构建；后端 v1→v2 用 `kubectl set image` + `rollout` 观察；异常发布后 `rollout undo` 回滚；HPA 压测观察扩容；F2（Service selector 与 Pod 标签不一致、Endpoints 为空）已按七段复盘结案 | `evidence/05-release-rollback/`、`06-hpa/`、`07-incident/` |
 
-## 2. 可选演示视频分镜（约 5 分钟，非强制）
+## 2. 演示视频分镜（约 5 分钟）
 
-> 若后续需要留档视频，按下面顺序录屏；每段先稳定画面再操作，命令输出停留到能看清。课程不强制，答辩以现场 2 分钟演示为准。
+> 按下面顺序录屏；每段先稳定画面再操作，命令输出停留到能看清。视频成片作为方案要求的交付物，与 PPT 一并提交；现场 2 分钟演示以第 1 节为准。
 
 | 段 | 时长 | 画面 | 旁白要点 |
 |---|---|---|---|
-| ① 项目与架构 | 0:00–0:40 | PPT 封面 + 架构图；浏览器首页 | Vue3 + Element Plus 前端，Spring Boot 后端，MySQL 6 张表；27 个业务接口；前后端经 Nginx / Ingress 反代，JWT 鉴权 |
+| ① 项目与架构 | 0:00–0:40 | PPT 封面 + 架构图；浏览器首页 | Vue3 + Element Plus 前端，Spring Boot 后端，MySQL 6 张表；28 个业务接口；前后端经 Nginx / Ingress 反代，JWT 鉴权 |
 | ② 集群与部署 | 0:40–1:40 | `kubectl get nodes,pods,svc,pvc,hpa,ingress`；`docker images` / 节点 containerd 镜像清单 | k8s 资源齐全：Namespace、ConfigMap、Secret 结构、PV/PVC、Deployment/Service、Ingress、HPA；镜像 `g12-web:v1`、`g12-api:v1/v2`，版本标签非 latest |
 | ③ 业务全流程 | 1:40–3:10 | 浏览器走 4 步链路，穿插详情抽屉里的处理记录与状态审计 | 三角色权限隔离；状态机 0/2/3/4/5/6/9；核验码 6 位；越权 403、非法流转 400 |
 | ④ 发布回滚与扩缩容 | 3:10–4:10 | `rollout history`、v1→v2、异常发布 v999、`rollout undo`；`kubectl scale` 3→2；`get hpa` / `top pods` | 发布可观察、可回滚；手动扩缩容即时生效；HPA 基于 metrics-server 的 CPU 指标，requests.cpu 是利用率计算前提 |
