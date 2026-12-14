@@ -10,6 +10,8 @@
 | 4 | `04-describe-pod.png` | `kubectl describe pod <pod> -n enterprise-g12` | 探针 URL 是 `/api/actuator/health` |
 | 5 | `05-events.png` | `kubectl get events --sort-by=.lastTimestamp \| tail -25` | `Scheduled→Pulled→Created→Started` |
 
+> **实拍图留痕说明**：兜底环境（无头/轻量桌面）本地终端模拟器（gnome-terminal/xterm）无法在 SSH 会话中拉起，本目录五份证据均未留存终端窗口过程截图；各项均以对应 kubectl 命令的实测输出文本（见各 md「实际输出」段）留痕，未以文本渲染图冒充实拍。各 md「图片」行与备注已逐条注明。
+
 **`--previous` 的正确写法**（群里要求“没日志的写明原因，别截空图”）：
 
 - 容器重启过（`RESTARTS>0`）：`kubectl logs <pod> -n enterprise-g12 --previous` 有内容，截。

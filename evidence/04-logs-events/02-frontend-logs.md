@@ -2,7 +2,7 @@
 
 | 项 | 内容 |
 |---|---|
-| 图片 | `02-frontend-logs.png` |
+| 图片 | `02-frontend-logs.png`（终端过程截图；兜底环境本地终端模拟器无法拉起，nginx 访问日志以 kubectl 命令实测输出文本留痕，未以文本渲染图冒充实拍） |
 | 所属目录 | `evidence/04-logs-events/` |
 | 采集人 | B（k3s 兜底环境代采） |
 | 采集时间 | 2026-11-28 17:40（Asia/Shanghai） |
@@ -37,4 +37,5 @@ kubectl logs -l app=g12-frontend -n enterprise-g12 --timestamps --tail=50
 ## 备注
 
 - 密码、token、kubeconfig 内容一律打码后再截图。
+- 兜底环境（无头/轻量桌面）本地终端模拟器（gnome-terminal/xterm）无法在 SSH 会话中拉起，故未留存终端窗口过程截图；本步骤以 `kubectl logs` 命令实测输出文本留痕，未以文本渲染图冒充实拍。
 - 若这一步失败过：把失败时的报错也留一张（命名加 `-fail` 后缀），复盘的对比价值更高。

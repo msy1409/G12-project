@@ -14,6 +14,8 @@
 | 6 | `06-browser-login.png` | 浏览器 `http://g12.course.local:8080` | 带地址栏的登录页 |
 | 7 | `07-browser-main.png` | 登录后主界面 | 有真实种子数据 |
 
+> **实拍图留痕说明**：兜底环境（无头/轻量桌面）本地终端模拟器（gnome-terminal/xterm）无法在 SSH 会话中拉起，终端类证据（节点、dry-run、PVC、建表、get-all、metrics、ingress）均未留存终端窗口过程截图；各项以对应 kubectl/exec 命令实测输出文本（见各 md「实际输出」段）留痕，未以文本渲染图冒充实拍。浏览器登录/主界面（06/07）为 GUI 实拍截图。
+
 **这个目录最容易翻车的地方**
 
 - 3 号 Pending：多半是 `g12-local` StorageClass 不存在（`k8s/04-pv-pvc.yaml` 里已经补了）。

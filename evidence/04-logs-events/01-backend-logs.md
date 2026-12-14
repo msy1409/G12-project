@@ -2,7 +2,7 @@
 
 | 项 | 内容 |
 |---|---|
-| 图片 | `01-backend-logs.png` |
+| 图片 | `01-backend-logs.png`（终端过程截图；兜底环境本地终端模拟器无法拉起，启动/访问日志以 kubectl 命令实测输出文本留痕，未以文本渲染图冒充实拍） |
 | 所属目录 | `evidence/04-logs-events/` |
 | 采集人 | B（k3s 兜底环境代采） |
 | 采集时间 | 2026-11-28 17:25（Asia/Shanghai） |
@@ -42,3 +42,4 @@ INFO 1 --- [g12-backend] [nio-8080-exec-1] com.zaxxer.hikari.HikariDataSource : 
 ## 备注
 
 - 密码、token、kubeconfig 内容一律打码后再截图；数据库连接对象 ID 已省略。
+- 兜底环境（无头/轻量桌面）本地终端模拟器（gnome-terminal/xterm）无法在 SSH 会话中拉起，故未留存终端窗口过程截图；本步骤以 `kubectl logs` 命令实测输出文本留痕，未以文本渲染图冒充实拍。
