@@ -74,7 +74,7 @@
 - 镜像产物 `g12-api:v1`、`g12-api:v2`
 
 **文档与证据**
-- `README.md`、`docs/requirements.md`、`docs/api.md`、`docs/database-design.md`、`docs/env-contract.md`、`docs/hpa-notes.md`、`docs/contribution-table.md`、`docs/ai-usage-statement.md`、`docs/G12-课程设计实验报告.md`、`docs/demo-script.md`
+- `README.md`、`G12-课程设计实验报告.md`、`docs/requirements.md`、`docs/api.md`、`docs/database-design.md`、`docs/env-contract.md`、`docs/hpa-notes.md`、`docs/contribution-table.md`、`docs/ai-usage-statement.md`、`docs/demo-script.md`
 - 证据：`evidence/02-compose/`、`evidence/05-release-rollback/` 后端镜像 v1→v2 部分、接口自查与异常链路补验
 
 **提交范围**：模块二接口与状态机、公共后端层、数据库、后端部署编排与文档汇总。

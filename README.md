@@ -13,7 +13,8 @@ G12-project/
 ├─ database/         schema.sql + seed.sql（B 牵头，三人共用）
 ├─ k8s/               全部 K8s yaml（C 01–05 底座 + MySQL；B 06 后端 + 09 HPA；A 07 前端 + 08 Ingress）
 ├─ evidence/          截图与命令输出证据 01–07（C 维护目录与文档；05/06/07 演练截图由 B 在 k3s 兜底环境代采）
-├─ docs/              设计契约、Runbook、操作/事故记录、分工与 AI 声明
+├─ docs/              设计契约、Runbook、操作/事故记录、分工与 AI 声明、PPT 与演示视频
+├─ G12-课程设计实验报告.md/.docx/.pdf   课程设计报告（按模板，含 Docker 工作截图、文字说明、代码）
 ├─ compose.yaml       本地整套编排（B 负责）
 ├─ .env.example       本地环境变量示例（复制为 .env，.env 不入库）
 └─ README.md          本文件
@@ -29,7 +30,7 @@ G12-project/
 | 镜像产物 | 已就位 | `g12-web:v1`、`g12-api:v1`、`g12-api:v2` 的 tar 在仓库根目录（`.gitignore` 已排除 `*.tar`，不进 Git） |
 | K8s 现场演练与证据 | 已完成 | k3s 单节点全栈部署、v1→v2 发布/回滚、异常发布、手动扩缩容、HPA 压测、F2 故障复盘的真实输出与截图已回填 `evidence/03–07` |
 | 演示材料 | 已完成 | 答辩 PPT 见 `docs/G12-A-答辩PPT.pptx`（同名 PDF）；5 分钟演示视频成片见 `docs/G12-演示视频.mp4`；现场 2 分钟分镜与视频分镜见 `docs/demo-script.md`。按方案第八节，PPT 与 5 分钟左右视频均为必交交付物 |
-| 课程设计报告 | 已完成 | 成稿见 `docs/G12-课程设计实验报告.md`；成员学号、实测用例与环境口径已按最终实现回填，未演练项如实标注；个人贡献见 `docs/contribution-table.md` |
+| 课程设计报告 | 已完成 | 成稿见仓库根目录 `G12-课程设计实验报告.md`（同名 `.docx`/`.pdf`）；成员学号、实测用例与环境口径已按最终实现回填，未演练项如实标注；个人贡献见 `docs/contribution-table.md` |
 
 ## 本地启动（Docker Compose）
 
