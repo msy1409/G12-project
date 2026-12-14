@@ -6,7 +6,7 @@
 
 | 文件 | 内容 |
 |---|---|
-| `01-compose-ps.md` + `.png` | `docker compose ps`：mysql / backend 两服务 Up + healthy，网络 `g12-net`，卷 `g12-mysql-data` |
+| `01-compose-ps.md` + `.png` | `docker compose ps`：mysql / backend / frontend 三服务 Up（backend、mysql healthy），网络 `g12-net`，卷 `g12-mysql-data`，前端 `8080->80` |
 | `02-health-db.md` + `.png` | 健康检查与库表自检 |
 | `03-api-check.md` | 接口自查记录（暂无 png） |
 | `04-mysql-persist.md` + `.png` | MySQL 持久化复核：删除重建 Pod 后六张表行数一致，PVC / 具名卷数据保留 |
@@ -15,6 +15,6 @@
 
 **持久化复核**：MySQL 卷持久化已补 `04-mysql-persist.md` + `.png`，重建 Pod 后六表行数一致。
 
-**遗留缺口**：compose 里第三个服务 `frontend` 当时没起来（A 的前端代码/镜像还没交）。等 A 交付后由 B 补跑 `docker compose up -d` 并补一张三服务齐全的图，C 不参与。
+**三服务编排已补齐**：`docker compose up -d` 一次性拉起 `mysql` + `backend` + `frontend`，三服务齐全的 `docker compose ps` 截图见 `01-compose-ps.png`；后端、mysql 均 healthy，前端首页 200、`/api` 反代到后端。
 
 **为什么 C 不自己跑一份**：C 的机器要跑 minikube，VM 的 `8080` 已被 Ingress 的 port-forward 占用，重跑 compose 会抢端口；更何况 A2 考的是"compose 编排"，由 B 的机器出图更真实。

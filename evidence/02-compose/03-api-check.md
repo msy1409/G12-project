@@ -5,7 +5,7 @@
 | 项 | 值 |
 | --- | --- |
 | 宿主机 | VirtualBox 虚拟机 `docker`（Ubuntu 22.04.5 LTS，Docker 29.8.1） |
-| 编排 | `docker compose up -d --no-build mysql backend`（frontend 未启动） |
+| 编排 | `docker compose up -d --no-build mysql backend`（接口自查仅起后端与数据库；三服务齐全编排见 `01-compose-ps.md`） |
 | 后端镜像 | `g12-api:v2`（构建于 2026-11-13 17:36:30） |
 | 后端容器 IP | `172.20.0.3`，端口 8080，context-path `/api` |
 | 数据库 | `g12-mysql`（healthy），库 `ctts_g12` |

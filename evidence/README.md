@@ -15,9 +15,9 @@
 | `06-hpa/` | HPA 初始、metrics 有数、2→3→4、回落 | A8 | 5 | C |
 | `07-incident/` | F2 故障现象→定位→修复→恢复 | A9 | 6 | C |
 
-> **`02-compose/` 的现状**：B 已按自己的编号交付 `01-compose-ps`、`02-health-db`、`03-api-check`（含 2 张 png），
+> **`02-compose/` 的现状**：B 已按自己的编号交付 `01-compose-ps`、`02-health-db`、`03-api-check`（含 png），
 > 与 C 模板的命名不同，**C 那两份 `01-compose-ps.md` / `02-compose-mysql-recreate.md` 已删除**，避免覆盖 B 的成品。
-> 缺的只有"前端第三个服务 Up"，等 A 交前端后由 B 补一张即可。
+> 三服务（mysql / backend / frontend）已由 `docker compose up -d` 一次性拉起，齐全的 `docker compose ps` 图见 `01-compose-ps.png`。
 
 ## 2. 命名规范（改了会乱）
 

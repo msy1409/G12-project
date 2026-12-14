@@ -37,16 +37,15 @@
 | B-4 | `g12-api-v2.tar` | 同上，137.8MB | 同上；**用 image ID + 接口 `apiVersion` 双重校验**（见 §2.4） |
 | B-5 | 06 的 resources | **requests 200m / 512Mi，limits 500m / 1Gi**（按手册口径，不再是 100m/500m） | HPA 有数；但 **60% × 200m = 120m/副本**，一个 busybox 打不到，压测要开 4–6 个并发 Pod，见 `evidence/06-hpa/README.md` |
 | B-6 | SQL 不再改 | 6 表 / 12/14/10 行 | 初始化验收基线用这三个数 |
-| B-7 | compose 证据 | ✅ 已交付 3 份：`01-compose-ps`、`02-health-db`、`03-api-check`（B 的编号与 C 模板不同） | C 的两份同名模板**已删除**，避免覆盖 B 的成品；缺的"前端第三服务"等 A |
+| B-7 | compose 证据 | ✅ 已交付 3 份：`01-compose-ps`、`02-health-db`、`03-api-check`（B 的编号与 C 模板不同） | C 的两份同名模板**已删除**，避免覆盖 B 的成品；三服务（mysql/backend/frontend）齐全的 `docker compose ps` 图已补进 `01-compose-ps.png` |
 | B-8 | `api.md` 补 `apiVersion` | ✅ 已补，代码 + `docs/api.md` 一起推到 `26ce9fc` | `git pull` 后 `grep apiVersion docs/api.md` 应搜到 |
 | B-9 | 两张自评表 | ✅ B 建 `contribution-table.md`、`ai-usage-statement.md` 框架并填 B 行，A/C 留占位 | clone 后**只替换 C 的占位段**（素材见 §6），不要另建文件 |
 
 > **口径已三方统一**：`g12-backend` Service = 8080 → 8080；A 的 nginx 模板 `BACKEND_PORT=8080`；C 的探针/压测/证据全用 `:8080`。**任何一处写成 80 都会 502。**
 
-### 2.2 B 侧唯一未闭环：B-7（不是 B 的锅）
+### 2.2 B 侧 B-7：compose 三服务编排（已闭环 ✅）
 
-`evidence/02-compose/` 的“三服务 Up”图缺**前端服务**，因为 A 的前端代码/镜像还没交，compose 里第三个服务起不来。
-→ **处置**：等 A 交付后由 B 重跑一次 `docker compose up -d` 并补图；C 只归档。**这不阻塞 C 的 K8s 主线**（K8s 里不需要 compose）。
+`evidence/02-compose/` 的 compose 编排已由 `docker compose up -d` 一次性拉起 `mysql` + `backend` + `frontend`，三服务齐全；backend、mysql 均 healthy，前端 `8080->80`、首页 200，`/api` 反代到后端。截图见 `01-compose-ps.png`。
 
 ### 2.3 A 侧（前端）—— 只剩一个 tar 包
 
@@ -54,7 +53,7 @@ A 在 `102f8d9` 交付了：`frontend/`（页面 + 7 个复用组件 + 路由/�
 
 | # | 要什么 | 状态 |
 |---|---|---|
-| A-1 | `g12-web-v1.tar` | ❌ **仍缺，唯一阻塞** —— 镜像 tar 不进 git，必须 A 单独发 |
+| A-1 | `g12-web-v1.tar` | ✅ 已交付（`g12-web:v1`，CONTENT SIZE 约 51.3MB，load 证据见 `evidence/01-image/02-docker-load-web.png`）；tar 不进 git，按方案以本地/VM 冻结包交付 |
 | A-2 | `k8s/07-frontend.yaml` | ✅ 已交付，但**内有 502 bug，C 已修**（见下） |
 | A-3 | 08-ingress 归属 | ✅ 已定：A 写，用 A 的（见 §3） |
 | A-4 | nginx 按 env 渲染 | ✅ 已验证：`proxy_pass http://${BACKEND_HOST}:${BACKEND_PORT};` |
