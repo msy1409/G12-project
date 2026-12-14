@@ -4,6 +4,7 @@ FROM node:22-alpine AS build
 ENV NODE_OPTIONS=--dns-result-order=ipv4first
 WORKDIR /app
 COPY package*.json ./
+COPY .npmrc ./
 RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build
