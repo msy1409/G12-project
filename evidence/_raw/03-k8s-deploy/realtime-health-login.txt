@@ -1,0 +1,5 @@
+## 健康接口与登录验证（token 不落盘）
+## 采集时间: 2026-12-16 00:45:26 CST
+
+health: {"status":"UP","groups":["liveness","readiness"]}
+login: HTTP=200

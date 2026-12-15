@@ -50,3 +50,9 @@ FROM biz_status_change_log WHERE apply_id = 16 ORDER BY id;
 
 实际结果：`status=4`，核验码 `288988`，处理记录 5 条（CREATE / APPROVE / VERIFY_CODE / CHECKIN / CHECKOUT），
 状态审计 5 条（-1→0 → 0→1 → 1→2 → 2→3 → 3→4）。
+
+## 并发竞争实测
+
+| 文件 | 场景 | 结果 |
+|---|---|---|
+| `06-concurrency-competition.md` | TC-C1 同一待审核单并发两笔审批；TC-C2 同一待到访单并发两笔核验入场 | C1 一笔 200、一笔 400 `STATE_NOT_ALLOWED`（乐观锁兜底）；C2 一笔 200、一笔 500 `INTERNAL_ERROR`（唯一键兜底，无重复入场）；raw `_raw/business-flow/concurrency-result.txt` |

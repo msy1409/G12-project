@@ -9,6 +9,7 @@
 | 3 | `03-mysql-logs.png` | `kubectl logs -l app=g12-mysql --timestamps --tail=60` | `ready for connections`、`running /docker-entrypoint-initdb.d/schema.sql` |
 | 4 | `04-describe-pod.png` | `kubectl describe pod <pod> -n enterprise-g12` | 探针 URL 是 `/api/actuator/health` |
 | 5 | `05-events.png` | `kubectl get events --sort-by=.lastTimestamp \| tail -25` | `Scheduled→Pulled→Created→Started` |
+| 6 | `06-realtime-logs.md` | 重启后实时复跑：三服务日志、后端 describe、事件链、kube-system | 后端连库、前端探针 200、MySQL ready、事件链完整 |
 
 > **实拍图留痕说明**：兜底环境（无头/轻量桌面）本地终端模拟器（gnome-terminal/xterm）无法在 SSH 会话中拉起，本目录五份证据均未留存终端窗口过程截图；各项均以对应 kubectl 命令的实测输出文本（见各 md「实际输出」段）留痕，未以文本渲染图冒充实拍。各 md「图片」行与备注已逐条注明。
 

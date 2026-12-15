@@ -1,0 +1,20 @@
+## show tables + count
+## 采集时间: 2026-12-16 00:46:27 CST
+## 命令: KUBECONFIG=/home/s/.kube/config kubectl --request-timeout=15s exec -n enterprise-g12 g12-mysql-5dbdfc88c-hvlmv -- sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" ctts_g12 -e "show tables; select count(*) apply_cnt from visitor_apply; select count(*) record_cnt from visitor_record;"'
+EXIT=0
+
+Tables_in_ctts_g12
+apply_process_record
+biz_status_change_log
+sys_department
+sys_user
+visitor_apply
+visitor_record
+apply_cnt
+32
+record_cnt
+23
+
+
+STDERR:
+mysql: [Warning] Using a password on the command line interface can be insecure.

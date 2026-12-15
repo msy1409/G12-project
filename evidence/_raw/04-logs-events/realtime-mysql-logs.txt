@@ -1,0 +1,21 @@
+## mysql logs --tail=20
+## 采集时间: 2026-12-16 00:45:26 CST
+## 命令: KUBECONFIG=/home/s/.kube/config kubectl --request-timeout=15s logs -n enterprise-g12 g12-mysql-5dbdfc88c-hvlmv --tail=20
+EXIT=0
+
+2026-12-16 00:31:01+08:00 [Note] [Entrypoint]: Entrypoint script for MySQL Server 8.0.46-1.el9 started.
+2026-12-16 00:31:06+08:00 [Note] [Entrypoint]: Switching to dedicated user 'mysql'
+2026-12-16 00:31:06+08:00 [Note] [Entrypoint]: Entrypoint script for MySQL Server 8.0.46-1.el9 started.
+'/var/lib/mysql/mysql.sock' -> '/var/run/mysqld/mysqld.sock'
+2026-12-15T16:31:18.390639Z 0 [Warning] [MY-011068] [Server] The syntax '--skip-host-cache' is deprecated and will be removed in a future release. Please use SET GLOBAL host_cache_size=0 instead.
+2026-12-15T16:31:18.498614Z 0 [System] [MY-010116] [Server] /usr/sbin/mysqld (mysqld 8.0.46) starting as process 1
+2026-12-15T16:31:18.830825Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2026-12-15T16:32:00.201447Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2026-12-15T16:32:03.147005Z 0 [System] [MY-010229] [Server] Starting XA crash recovery...
+2026-12-15T16:32:03.433635Z 0 [System] [MY-010232] [Server] XA crash recovery finished.
+2026-12-15T16:32:04.164775Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+2026-12-15T16:32:04.166234Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+2026-12-15T16:32:04.255257Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different directory.
+2026-12-15T16:32:04.565886Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Bind-address: '::' port: 33060, socket: /var/run/mysqld/mysqlx.sock
+2026-12-15T16:32:04.572405Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.0.46'  socket: '/var/run/mysqld/mysqld.sock'  port: 3306  MySQL Community Server - GPL.
+

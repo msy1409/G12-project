@@ -1,0 +1,9 @@
+## get pods -n kube-system
+## 采集时间: 2026-12-16 00:45:26 CST
+## 命令: KUBECONFIG=/home/s/.kube/config kubectl --request-timeout=15s get pods -n kube-system
+EXIT=0
+
+NAME                                      READY   STATUS    RESTARTS   AGE
+local-path-provisioner-84db5d44d9-sfngz   1/1     Running   0          18m
+coredns-6799fbcd5-rl9g7                   1/1     Running   0          18m
+

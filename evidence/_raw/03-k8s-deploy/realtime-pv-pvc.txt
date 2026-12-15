@@ -1,0 +1,11 @@
+## get pv,pvc
+## 采集时间: 2026-12-16 00:45:26 CST
+## 命令: KUBECONFIG=/home/s/.kube/config kubectl --request-timeout=15s get pv,pvc -n enterprise-g12
+EXIT=0
+
+NAME                            CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                          STORAGECLASS   REASON   AGE
+persistentvolume/g12-mysql-pv   5Gi        RWO            Retain           Bound    enterprise-g12/g12-mysql-pvc   g12-local               14m
+
+NAME                                  STATUS   VOLUME         CAPACITY   ACCESS MODES   STORAGECLASS   AGE
+persistentvolumeclaim/g12-mysql-pvc   Bound    g12-mysql-pv   5Gi        RWO            g12-local      14m
+

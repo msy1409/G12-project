@@ -1,0 +1,33 @@
+## describe backend pod
+## 采集时间: 2026-12-16 00:45:26 CST
+## 命令: KUBECONFIG=/home/s/.kube/config kubectl --request-timeout=15s describe -n enterprise-g12 pod/g12-backend-78bfd598cb-zct5v | sed -n '/Conditions:/,/Events:/p;/Events:/,$p'
+EXIT=0
+
+Conditions:
+  Type              Status
+  Initialized       True 
+  Ready             True 
+  ContainersReady   True 
+  PodScheduled      True 
+Volumes:
+  kube-api-access-tcb5t:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    ConfigMapOptional:       <nil>
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+Events:
+  Type     Reason     Age                   From               Message
+  ----     ------     ----                  ----               -------
+  Normal   Scheduled  11m                   default-scheduler  Successfully assigned enterprise-g12/g12-backend-78bfd598cb-zct5v to s
+  Normal   Pulled     11m                   kubelet            Container image "g12-api:v4" already present on machine
+  Normal   Created    11m                   kubelet            Created container backend
+  Normal   Started    11m                   kubelet            Started container backend
+  Warning  Unhealthy  9m17s (x13 over 11m)  kubelet            Startup probe failed: Get "http://10.42.0.130:8080/api/actuator/health": dial tcp 10.42.0.130:8080: connect: connection refused
+  Warning  Unhealthy  8m56s (x2 over 9m6s)  kubelet            Startup probe failed: Get "http://10.42.0.130:8080/api/actuator/health": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+

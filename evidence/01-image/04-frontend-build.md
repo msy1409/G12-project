@@ -46,7 +46,7 @@ dist/assets/index-DRf8Ds4g.js            1,115.66 kB │ gzip: 372.19 kB
 
 ## 观察结论
 
-前端 `npm run build` 在 Linux 环境构建成功：1730 个模块全部转换通过，`dist/` 静态产物齐全，可进入 Nginx 镜像阶段。`frontend/Dockerfile` 为多阶段构建：第一阶段 `node:22-alpine` 执行 `npm ci` + `npm run build` 产出 `dist/`，第二阶段 `nginx:1.27-alpine` 拷贝 `dist/` 托管；线上镜像 `g12-web:v1` 即由该多阶段流程构建并在集群运行。
+前端 `npm run build` 在 Linux 环境构建成功：1730 个模块全部转换通过，`dist/` 静态产物齐全，可进入 Nginx 镜像阶段。`frontend/Dockerfile` 为多阶段构建：第一阶段 `node:22-alpine` 执行 `npm ci` + `npm run build` 产出 `dist/`，第二阶段 `nginx:1.27-alpine` 拷贝 `dist/` 托管；线上镜像 `g12-web:v7` 即由该多阶段流程构建并在集群运行。
 
 ## 备注
 

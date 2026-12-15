@@ -1,0 +1,8 @@
+## get nodes -o wide
+## 采集时间: 2026-12-16 00:45:26 CST
+## 命令: KUBECONFIG=/home/s/.kube/config kubectl --request-timeout=15s get nodes -o wide
+EXIT=0
+
+NAME   STATUS   ROLES                  AGE   VERSION        INTERNAL-IP   EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION      CONTAINER-RUNTIME
+s      Ready    control-plane,master   18m   v1.28.2+k3s1   10.0.2.15     <none>        Ubuntu 22.04.5 LTS   6.8.0-138-generic   containerd://1.7.6-k3s1
+

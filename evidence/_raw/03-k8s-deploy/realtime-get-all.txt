@@ -1,0 +1,36 @@
+## get deploy,pods,svc,endpoints,pvc,ingress,hpa
+## 采集时间: 2026-12-16 00:45:26 CST
+## 命令: KUBECONFIG=/home/s/.kube/config kubectl --request-timeout=15s get deploy,pods,svc,endpoints,pvc,ingress,hpa -n enterprise-g12 -o wide
+EXIT=0
+
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES       SELECTOR
+deployment.apps/g12-mysql      1/1     1            1           14m     mysql        mysql:8.0    app=g12-mysql
+deployment.apps/g12-frontend   2/2     2            2           5m18s   frontend     g12-web:v7   app=g12-frontend
+deployment.apps/g12-backend    2/2     2            2           11m     backend      g12-api:v4   app=g12-backend
+
+NAME                                READY   STATUS    RESTARTS   AGE     IP            NODE   NOMINATED NODE   READINESS GATES
+pod/g12-mysql-5dbdfc88c-hvlmv       1/1     Running   0          14m     10.42.0.129   s      <none>           <none>
+pod/g12-backend-78bfd598cb-zct5v    1/1     Running   0          11m     10.42.0.130   s      <none>           <none>
+pod/g12-frontend-5b68bddbc6-fgczn   1/1     Running   0          5m18s   10.42.0.132   s      <none>           <none>
+pod/g12-frontend-5b68bddbc6-8fjl9   1/1     Running   0          5m18s   10.42.0.133   s      <none>           <none>
+pod/g12-backend-78bfd598cb-sn8wk    1/1     Running   0          4m53s   10.42.0.134   s      <none>           <none>
+
+NAME                   TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE     SELECTOR
+service/g12-mysql      ClusterIP   10.43.30.253   <none>        3306/TCP   14m     app=g12-mysql
+service/g12-backend    ClusterIP   10.43.227.55   <none>        8080/TCP   11m     app=g12-backend
+service/g12-frontend   ClusterIP   10.43.4.153    <none>        80/TCP     5m18s   app=g12-frontend
+
+NAME                     ENDPOINTS                           AGE
+endpoints/g12-mysql      10.42.0.129:3306                    14m
+endpoints/g12-frontend   10.42.0.132:80,10.42.0.133:80       5m17s
+endpoints/g12-backend    10.42.0.130:8080,10.42.0.134:8080   11m
+
+NAME                                  STATUS   VOLUME         CAPACITY   ACCESS MODES   STORAGECLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/g12-mysql-pvc   Bound    g12-mysql-pv   5Gi        RWO            g12-local      14m   Filesystem
+
+NAME                                    CLASS   HOSTS              ADDRESS   PORTS   AGE
+ingress.networking.k8s.io/g12-ingress   nginx   g12.course.local             80      5m13s
+
+NAME                                                  REFERENCE                TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/g12-backend-hpa   Deployment/g12-backend   <unknown>/60%   2         4         2          5m9s
+
