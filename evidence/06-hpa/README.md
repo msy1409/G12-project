@@ -7,10 +7,20 @@
 | 1 | `01-hpa-initial.png` | `kubectl get hpa -n enterprise-g12` | TARGETS 是数字/60%，不是 `<unknown>`；REPLICAS=2 |
 | 2 | `02-describe-hpa.png` | `kubectl describe hpa g12-backend-hpa` | Metrics 有值；Events 有 `SuccessfulRescale` |
 | 3 | `03-top-pods.png` | `kubectl top pods`、`kubectl top nodes` | 有 CPU/mem 数字 |
-| 4 | `04-hpa-scale-up.png` | 一个终端 `get hpa -w`，另一个跑 busybox 死循环 | 2 → 3 → **4** |
+| 4 | `04-hpa-scale-up.png` | 一个终端 `get hpa -w`，另一个跑 `bash g12-load.sh 12 150` | 2 → 3 → **4** |
 | 5 | `05-hpa-cooldown.png` | 停压测后继续 `-w` | 回落到 2 |
 
 ## 压测命令（手册原文即可用）
+
+主用：仓库内并发压测脚本（登录拿 JWT 后并发请求只读业务接口，比单打健康检查更容易把 CPU 推过阈值）：
+
+```bash
+# 在能访问后端 Service 的环境执行（集群内 Pod 或装好 curl/jq 的 VM）
+bash g12-load.sh 12 150      # 并发 12，持续 150 秒
+# 可选：BACKEND_URL=http://127.0.0.1:8080 指向本机端口转发
+```
+
+兜底：busybox 死循环打健康检查（无 jq/脚本不便时使用）：
 
 ```bash
 kubectl run -it load-test --image=busybox:1.36 --rm -n enterprise-g12 -- \
