@@ -1,0 +1,4 @@
+deployment.apps/g12-backend 
+REVISION  CHANGE-CAUSE
+1         <none>
+

@@ -1,0 +1,42 @@
+LAST SEEN   TYPE      REASON              OBJECT                               MESSAGE
+18m         Normal    Scheduled           pod/g12-backend-6cc7f987fb-v2tbp     Successfully assigned enterprise-g12/g12-backend-6cc7f987fb-v2tbp to s
+20m         Normal    Scheduled           pod/g12-mysql-5dbdfc88c-8hb77        Successfully assigned enterprise-g12/g12-mysql-5dbdfc88c-8hb77 to s
+5m25s       Normal    Scheduled           pod/g12-frontend-6f64b48bb6-2jl4d    Successfully assigned enterprise-g12/g12-frontend-6f64b48bb6-2jl4d to s
+5m25s       Normal    Scheduled           pod/g12-frontend-6f64b48bb6-pl8qc    Successfully assigned enterprise-g12/g12-frontend-6f64b48bb6-pl8qc to s
+12m         Normal    Scheduled           pod/g12-backend-6cc7f987fb-szh6q     Successfully assigned enterprise-g12/g12-backend-6cc7f987fb-szh6q to s
+20m         Normal    ScalingReplicaSet   deployment/g12-mysql                 Scaled up replica set g12-mysql-5dbdfc88c to 1
+20m         Normal    SuccessfulCreate    replicaset/g12-mysql-5dbdfc88c       Created pod: g12-mysql-5dbdfc88c-8hb77
+20m         Warning   Failed              pod/g12-mysql-5dbdfc88c-8hb77        Error: failed to sync secret cache: timed out waiting for the condition
+20m         Normal    Pulled              pod/g12-mysql-5dbdfc88c-8hb77        Container image "mysql:8.0" already present on machine
+20m         Normal    Created             pod/g12-mysql-5dbdfc88c-8hb77        Created container mysql
+20m         Normal    Started             pod/g12-mysql-5dbdfc88c-8hb77        Started container mysql
+18m         Warning   Unhealthy           pod/g12-mysql-5dbdfc88c-8hb77        Readiness probe failed: mysqladmin: [Warning] Using a password on the command line interface can be insecure....
+18m         Normal    ScalingReplicaSet   deployment/g12-backend               Scaled up replica set g12-backend-6cc7f987fb to 1
+18m         Normal    SuccessfulCreate    replicaset/g12-backend-6cc7f987fb    Created pod: g12-backend-6cc7f987fb-v2tbp
+17m         Normal    Pulled              pod/g12-backend-6cc7f987fb-v2tbp     Container image "g12-api:v11" already present on machine
+17m         Normal    Created             pod/g12-backend-6cc7f987fb-v2tbp     Created container backend
+17m         Normal    Started             pod/g12-backend-6cc7f987fb-v2tbp     Started container backend
+15m         Warning   Unhealthy           pod/g12-backend-6cc7f987fb-v2tbp     Startup probe failed: Get "http://10.42.0.211:8080/api/actuator/health": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+14m         Warning   Unhealthy           pod/g12-backend-6cc7f987fb-v2tbp     Startup probe failed: Get "http://10.42.0.211:8080/api/actuator/health": dial tcp 10.42.0.211:8080: connect: connection refused
+14m         Warning   Unhealthy           pod/g12-backend-6cc7f987fb-v2tbp     Startup probe failed: Get "http://10.42.0.211:8080/api/actuator/health": dial tcp 10.42.0.211:8080: connect: connection refused (Client.Timeout exceeded while awaiting headers)
+12m         Normal    ScalingReplicaSet   deployment/g12-backend               Scaled up replica set g12-backend-6cc7f987fb to 2 from 1
+12m         Normal    SuccessfulCreate    replicaset/g12-backend-6cc7f987fb    Created pod: g12-backend-6cc7f987fb-szh6q
+11m         Warning   Failed              pod/g12-backend-6cc7f987fb-szh6q     Error: failed to sync configmap cache: timed out waiting for the condition
+11m         Normal    Pulled              pod/g12-backend-6cc7f987fb-szh6q     Container image "g12-api:v11" already present on machine
+11m         Normal    Created             pod/g12-backend-6cc7f987fb-szh6q     Created container backend
+11m         Normal    Started             pod/g12-backend-6cc7f987fb-szh6q     Started container backend
+9m36s       Warning   Unhealthy           pod/g12-backend-6cc7f987fb-v2tbp     Liveness probe failed: Get "http://10.42.0.211:8080/api/actuator/health": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+8m48s       Warning   Unhealthy           pod/g12-backend-6cc7f987fb-szh6q     Startup probe failed: Get "http://10.42.0.212:8080/api/actuator/health": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+8m28s       Warning   Unhealthy           pod/g12-backend-6cc7f987fb-szh6q     Startup probe failed: Get "http://10.42.0.212:8080/api/actuator/health": dial tcp 10.42.0.212:8080: connect: connection refused
+8m15s       Warning   Unhealthy           pod/g12-backend-6cc7f987fb-szh6q     Startup probe failed: Get "http://10.42.0.212:8080/api/actuator/health": dial tcp 10.42.0.212:8080: i/o timeout (Client.Timeout exceeded while awaiting headers)
+5m42s       Normal    ScalingReplicaSet   deployment/g12-frontend              Scaled up replica set g12-frontend-6f64b48bb6 to 2
+5m35s       Normal    SuccessfulCreate    replicaset/g12-frontend-6f64b48bb6   Created pod: g12-frontend-6f64b48bb6-pl8qc
+5m34s       Normal    SuccessfulCreate    replicaset/g12-frontend-6f64b48bb6   Created pod: g12-frontend-6f64b48bb6-2jl4d
+5m11s       Normal    Pulled              pod/g12-frontend-6f64b48bb6-pl8qc    Container image "g12-web:v7" already present on machine
+5m4s        Normal    Created             pod/g12-frontend-6f64b48bb6-pl8qc    Created container frontend
+4m57s       Normal    Started             pod/g12-frontend-6f64b48bb6-pl8qc    Started container frontend
+4m54s       Normal    Pulled              pod/g12-frontend-6f64b48bb6-2jl4d    Container image "g12-web:v7" already present on machine
+4m52s       Normal    Created             pod/g12-frontend-6f64b48bb6-2jl4d    Created container frontend
+4m46s       Normal    Started             pod/g12-frontend-6f64b48bb6-2jl4d    Started container frontend
+4m28s       Warning   Unhealthy           pod/g12-mysql-5dbdfc88c-8hb77        Liveness probe failed: dial tcp 10.42.0.208:3306: i/o timeout
+21s         Normal    Sync                ingress/g12-ingress                  Scheduled for sync

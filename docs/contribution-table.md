@@ -4,12 +4,12 @@
 >
 > **分工口径**：业务按三个垂直模块走——A 模块一认证与组织、B 模块二预约审核、C 模块三门岗到访与统计。**每人在自己模块内同时覆盖「页面 + 接口 + 部署联调」**；部署按服务侧拆到人头；公共前端基建由 A 牵头、公共后端层与数据库由 B 牵头，三人共学共用。
 >
-> **commit 数统计口径**：按提交标题前缀与改动文件的模块归属拆分，归属到个人 **A=6 / B=24 / C=6**，初始骨架 1 个不计个人；Git 作者原始提交计数与作者—成员映射见文末「Git 作者名映射」。
+> **commit 数统计口径**：按提交标题前缀与改动文件的模块归属拆分，归属到个人 **A=6 / B=25 / C=6**，初始骨架 1 个不计个人；Git 作者原始提交计数与作者—成员映射见文末「Git 作者名映射」。
 
 | 成员 | 姓名 / 学号 | commit 数 | 业务模块 | 本模块前端页面 | 本模块后端接口 | 部署归属 |
 | --- | --- | --- | --- | --- | --- | --- |
 | A | 李燚森（2400770130） | 6 | 模块一 认证与组织 | `Login.vue`、`AdminUsers.vue`、`AdminDepts.vue` | auth、users、departments（`AuthController`/`AuthService`、`UserController`/`UserService`、`DepartmentController`/`DepartmentService` 及对应实体/DTO/VO/Mapper） | 前端服务侧：`frontend/Dockerfile`、`Dockerfile.mock`、`nginx.conf.template`、`k8s/07-frontend.yaml`、`k8s/08-ingress.yaml`、镜像 `g12-web:v1` |
-| B | 明思宇（2400770112，组长） | 24 | 模块二 预约审核（核心链路） | `ApplyNew.vue`、`MyApplies.vue`、`AuditList.vue`、`AuditDetail.vue` | applies、audit（`ApplyController`/`ApplyService`/`ApplyStateService`、`AuditController`/`AuditService`）；状态机 0→2→3→4、部门隔离、非法流转 400、超时定时收口 | 后端服务侧 + 编排：`backend/Dockerfile`、`k8s/06-backend.yaml`、`k8s/09-hpa.yaml`、`compose.yaml`、镜像 `g12-api:v1`/`v2` |
+| B | 明思宇（2400770112，组长） | 25 | 模块二 预约审核（核心链路） | `ApplyNew.vue`、`MyApplies.vue`、`AuditList.vue`、`AuditDetail.vue` | applies、audit（`ApplyController`/`ApplyService`/`ApplyStateService`、`AuditController`/`AuditService`）；状态机 0→2→3→4、部门隔离、非法流转 400、超时定时收口 | 后端服务侧 + 编排：`backend/Dockerfile`、`k8s/06-backend.yaml`、`k8s/09-hpa.yaml`、`compose.yaml`、镜像 `g12-api:v1`/`v2` |
 | C | 周宇航（2400770136） | 6 | 模块三 门岗到访与统计 | `GateCheck.vue`、`StatsDashboard.vue` | records、stats（`RecordController`/`RecordService`、`StatsController`/`StatsService`）；核验码校验、状态机 2→3→4、重复入场 409、未入场离场 400 | 底座 + MySQL：`k8s/01`~`05`、镜像导入 containerd、全栈部署顺序、发布回滚/扩缩容/故障复盘 |
 
 ## 一、A · 模块一认证与组织（兼公共前端基建牵头）
@@ -120,7 +120,7 @@
 
 ## 备注（统计口径）
 
-1. **计数口径**：Git 作者原始记录共 67 个提交，按第 6 条映射到三人；再按提交标题前缀与改动文件的模块归属拆分到 A/B/C（A=6 / B=24 / C=6），初始骨架 `044f6d2` 不计入个人产出。两种口径并列，不改动已提交的历史记录。
+1. **计数口径**：Git 作者原始记录共 68 个提交，按第 6 条映射到三人；再按提交标题前缀与改动文件的模块归属拆分到 A/B/C（A=6 / B=25 / C=6），初始骨架 `044f6d2` 不计入个人产出。两种口径并列，不改动已提交的历史记录。
 2. **接口口径**：后端 28 个业务端点（Auth3 + User6 + Dept5 + Apply4 + Audit4 + Record3 + Stats3）+ 1 个健康检查；前端 mock 覆盖 26 个。
 3. **成员学号**：A · 李燚森 `2400770130`；B · 明思宇 `2400770112`；C · 周宇航 `2400770136`。
 4. **初始契约骨架**：`schema.sql`、`requirements.md`、`database-design.md`、`env-contract.md` 来自 `044f6d2`，三方评审对齐后各自按模块推进。
@@ -129,7 +129,7 @@
 
    | Git 作者名 | 邮箱 | 对应成员 | 原始提交数 | 说明 |
    | --- | --- | --- | --- | --- |
-   | `mingsiyu` | `mingsiyu@local` | B · 明思宇 | 59 | B 本机主账号；组内文档、证据在本机协助整理时，部分 A/C 模块改动也落在该账号下，按文件归属拆分到对应成员 |
+   | `mingsiyu` | `mingsiyu@local` | B · 明思宇 | 60 | B 本机主账号；组内文档、证据在本机协助整理时，部分 A/C 模块改动也落在该账号下，按文件归属拆分到对应成员 |
    | `MIKU-husband` | `3401505937@qq.com` | C · 周宇航 | 6 | C 本人账号提交 |
    | `YisNe262` | `358941351+YisNe262@users.noreply.github.com` | A · 李燚森 | 1 | A 本人 GitHub 账号提交 |
    | `G12` | `g12@local` | 初始骨架 | 1 | 设计文档 + schema/seed 契约骨架，不计个人产出 |

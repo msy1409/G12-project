@@ -8,7 +8,7 @@
 
 - **用的 AI**：DeepSeek（DSH 终端 Agent）、豆包助手
 - **让 AI 做的**：Spring Boot 工程骨架与分层结构（controller / service / mapper / entity / dto / vo / common / config）初稿；MyBatis-Plus 实体、Mapper、VO 的样板代码；多阶段 Dockerfile 初稿；排障思路（Maven 仓库源不通、seed 密文不匹配、接口路径与契约不符、healthcheck 冷启动超时）
-- **我自己改的**：表结构与 `docs/api.md` 契约对齐；Service 端口 `8080→8080`、resources `200m/512Mi`、limits `500m/1Gi`、双探针路径等部署口径确认；预约状态流转 0→2→3→4 与非法流转拦截、三角色权限隔离在本机 MySQL 自测通过；重生成 seed 的 BCrypt 密文；修复 `AuditController` 审核接口路径与契约不符、补 `PUT /users/{id}/status` 停用启用接口；按修复后代码重出 v1/v2 镜像
+- **我自己改的**：表结构与 `docs/api.md` 契约对齐；Service 端口 `8080→8080`、终态 resources `500m/512Mi`、limits `2/1Gi`（早期 200m/500m，12-16 调优）、双探针路径等部署口径确认；预约状态流转 0→2→3→4 与非法流转拦截、三角色权限隔离在本机 MySQL 自测通过；重生成 seed 的 BCrypt 密文；修复 `AuditController` 审核接口路径与契约不符、补 `PUT /users/{id}/status` 停用启用接口；按修复后代码重出 v1/v2 镜像
 - **能讲清楚的**：JWT 签发校验与角色拦截器鉴权；状态机各节点的合法/非法流转与审计留痕；HPA 为什么依赖 `requests.cpu`；v1/v2 镜像差异（仅 `apiVersion` 字段赋值）；compose 健康检查与依赖等待逻辑
 - **模块二页面联调**：`ApplyNew.vue`、`MyApplies.vue`、`AuditList.vue`、`AuditDetail.vue` 对接 applies/audit 接口的联调、验收与讲解
 

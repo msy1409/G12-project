@@ -1,0 +1,20 @@
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/g12-mysql      1/1     1            1           21m
+deployment.apps/g12-backend    2/2     2            2           18m
+deployment.apps/g12-frontend   2/2     2            2           5m52s
+
+NAME                   TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE
+service/g12-mysql      ClusterIP   10.43.31.98    <none>        3306/TCP   21m
+service/g12-backend    ClusterIP   10.43.41.118   <none>        8080/TCP   18m
+service/g12-frontend   ClusterIP   10.43.6.83     <none>        80/TCP     5m49s
+
+NAME                     ENDPOINTS                           AGE
+endpoints/g12-mysql      10.42.0.208:3306                    21m
+endpoints/g12-backend    10.42.0.211:8080,10.42.0.212:8080   18m
+endpoints/g12-frontend   10.42.0.213:80,10.42.0.214:80       5m44s
+
+NAME                                  STATUS   VOLUME         CAPACITY   ACCESS MODES   STORAGECLASS   AGE
+persistentvolumeclaim/g12-mysql-pvc   Bound    g12-mysql-pv   5Gi        RWO            g12-local      21m
+
+NAME                                    CLASS   HOSTS              ADDRESS     PORTS   AGE
+ingress.networking.k8s.io/g12-ingress   nginx   g12.course.local   10.0.2.15   80      5m32s

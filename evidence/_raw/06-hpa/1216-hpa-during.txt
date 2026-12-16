@@ -1,0 +1,46 @@
+--- poll1 18:26:09 ---
+NAME              REFERENCE                TARGETS   MINPODS   MAXPODS   REPLICAS   AGE
+g12-backend-hpa   Deployment/g12-backend   33%/60%   2         4         2          38m
+error: Metrics API not available
+NAME                           READY   STATUS    RESTARTS        AGE
+g12-backend-57cc8858bd-jm6sj   0/1     Running   1 (9m20s ago)   41m
+g12-backend-57cc8858bd-t9mng   0/1     Running   1 (9m20s ago)   37m
+--- poll2 18:27:05 ---
+NAME              REFERENCE                TARGETS   MINPODS   MAXPODS   REPLICAS   AGE
+g12-backend-hpa   Deployment/g12-backend   33%/60%   2         4         2          39m
+error: Metrics API not available
+NAME                           READY   STATUS    RESTARTS      AGE
+g12-backend-57cc8858bd-jm6sj   1/1     Running   1 (10m ago)   43m
+g12-backend-57cc8858bd-t9mng   1/1     Running   1 (10m ago)   39m
+--- poll3 18:28:32 ---
+NAME              REFERENCE                TARGETS   MINPODS   MAXPODS   REPLICAS   AGE
+g12-backend-hpa   Deployment/g12-backend   33%/60%   2         4         2          41m
+error: Metrics API not available
+NAME                           READY   STATUS    RESTARTS      AGE
+g12-backend-57cc8858bd-jm6sj   1/1     Running   1 (13m ago)   45m
+g12-backend-57cc8858bd-t9mng   1/1     Running   1 (13m ago)   42m
+--- poll4 18:31:06 ---
+NAME              REFERENCE                TARGETS   MINPODS   MAXPODS   REPLICAS   AGE
+g12-backend-hpa   Deployment/g12-backend   33%/60%   2         4         2          42m
+error: Metrics API not available
+Unable to connect to the server: net/http: request canceled (Client.Timeout exceeded while awaiting headers)
+--- poll5 18:32:51 ---
+Unable to connect to the server: context deadline exceeded
+error: Metrics API not available
+NAME                           READY   STATUS    RESTARTS      AGE
+g12-backend-57cc8858bd-t9mng   1/1     Running   1 (17m ago)   45m
+g12-backend-57cc8858bd-jm6sj   1/1     Running   1 (17m ago)   49m
+--- poll6 18:34:52 ---
+NAME              REFERENCE                TARGETS   MINPODS   MAXPODS   REPLICAS   AGE
+g12-backend-hpa   Deployment/g12-backend   33%/60%   2         4         2          47m
+error: Metrics API not available
+NAME                           READY   STATUS    RESTARTS        AGE
+g12-backend-57cc8858bd-jm6sj   1/1     Running   1 (18m ago)     50m
+g12-backend-57cc8858bd-t9mng   0/1     Running   2 (7m12s ago)   46m
+--- poll7 18:35:58 ---
+NAME              REFERENCE                TARGETS   MINPODS   MAXPODS   REPLICAS   AGE
+g12-backend-hpa   Deployment/g12-backend   33%/60%   2         4         2          47m
+error: Metrics API not available
+NAME                           READY   STATUS    RESTARTS        AGE
+g12-backend-57cc8858bd-t9mng   0/1     Running   2 (7m48s ago)   47m
+g12-backend-57cc8858bd-jm6sj   0/1     Running   2 (7m32s ago)   51m

@@ -1,19 +1,19 @@
-[2026-12-16 00:52:15 CST] BACKEND=http://10.43.24.182:8080/api MPOD=g12-mysql-5dbdfc88c-zqvk7
-[2026-12-16 00:52:18 CST] emp01 login token_len=210
-[2026-12-16 00:52:20 CST] CREATE apply -> {"code":200,"message":"ok","data":{"id":34,"applyNo":"AP20261216000034","status":0}}
-[2026-12-16 00:52:20 CST] TARGET_APPLY_ID=34
-[2026-12-16 00:52:21 CST] auditor01 login token_len=214
-[2026-12-16 00:52:21 CST] ===== TC-C1 并发审批（同一审核员身份两笔同时提交） apply=34 =====
-[2026-12-16 00:52:23 CST] C1 笔1 HTTP=200 body={"code":200,"message":"ok","data":{"verifyCode":"078829"}}
-[2026-12-16 00:52:23 CST] C1 笔2 HTTP=400 body={"code":400,"message":"STATE_NOT_ALLOWED","data":null}
-[2026-12-16 00:52:25 CST] DB 审批后: 34	2	078829
-[2026-12-16 00:52:25 CST] VERIFY_CODE=078829
-[2026-12-16 00:52:26 CST] admin login token_len=206
-[2026-12-16 00:52:26 CST] ===== TC-C2 并发核验（管理员身份两笔同时提交） apply=34 code=078829 =====
-[2026-12-16 00:52:28 CST] C2 笔1 HTTP=500 body={"code":500,"message":"INTERNAL_ERROR","data":null}
-[2026-12-16 00:52:28 CST] C2 笔2 HTTP=200 body={"code":200,"message":"ok","data":{"recordId":26,"applyId":34,"visitorName":"并发压测访客B","checkinTime":"2026-12-16 00:52:26","status":3}}
-[2026-12-16 00:52:29 CST] DB 核验后:\nid	status	verify_code
-34	3	078829
+[2026-12-16 17:51:26 CST] BACKEND=http://10.43.100.141:8080/api MPOD=g12-mysql-5dbdfc88c-8jc5c
+[2026-12-16 17:51:47 CST] emp01 login token_len=210
+[2026-12-16 17:52:04 CST] CREATE apply -> {"code":200,"message":"ok","data":{"id":39,"applyNo":"AP20261216000039","status":0}}
+[2026-12-16 17:52:04 CST] TARGET_APPLY_ID=39
+[2026-12-16 17:52:06 CST] auditor01 login token_len=214
+[2026-12-16 17:52:06 CST] ===== TC-C1 并发审批（同一审核员身份两笔同时提交） apply=39 =====
+[2026-12-16 17:52:09 CST] C1 笔1 HTTP=200 body={"code":200,"message":"ok","data":{"verifyCode":"776892"}}
+[2026-12-16 17:52:09 CST] C1 笔2 HTTP=400 body={"code":400,"message":"STATE_NOT_ALLOWED","data":null}
+[2026-12-16 17:52:33 CST] DB 审批后: 
+[2026-12-16 17:52:34 CST] VERIFY_CODE=
+[2026-12-16 17:52:36 CST] admin login token_len=206
+[2026-12-16 17:52:37 CST] ===== TC-C2 并发核验（管理员身份两笔同时提交） apply=39 code= =====
+[2026-12-16 17:52:39 CST] C2 笔1 HTTP=400 body={"code":400,"message":"INVALID_PARAM","data":null}
+[2026-12-16 17:52:39 CST] C2 笔2 HTTP=400 body={"code":400,"message":"INVALID_PARAM","data":null}
+[2026-12-16 17:52:58 CST] DB 核验后:\nid	status	verify_code
+39	2	776892
 record_cnt
-1
-[2026-12-16 00:52:29 CST] DONE
+0
+[2026-12-16 17:52:58 CST] DONE

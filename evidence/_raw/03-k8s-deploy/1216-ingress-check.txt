@@ -1,0 +1,3 @@
+== ingress after final rebuild 2026-12-16 21:28:42 ==
+front=200
+{"status":"UP","groups":["liveness","readiness"]}

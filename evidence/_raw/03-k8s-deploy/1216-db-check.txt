@@ -1,0 +1,5 @@
+== db preserve check 2026-12-16 21:28:43 ==
+mysql: [Warning] Using a password on the command line interface can be insecure.
+sys_user	15
+visitor_apply	40
+visitor_record	30

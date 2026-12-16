@@ -29,13 +29,15 @@ spec:
             # 所以 nginx 必须打 8080；写成 80 会 502（Service 没开 80 端口）。
             - name: BACKEND_PORT
               value: "8080"
+          # 单节点教学集群冷启动/压测期 CPU 争抢明显，探针窗口放宽避免误杀：
+          # nginx 本身很轻，超时多为节点瞬时过载而非进程故障（2026-12-16 实测调优）。
           readinessProbe:
             httpGet:
               path: /
               port: 80
             initialDelaySeconds: 5
             periodSeconds: 10
-            timeoutSeconds: 3
+            timeoutSeconds: 5
             failureThreshold: 3
           livenessProbe:
             httpGet:
@@ -43,8 +45,8 @@ spec:
               port: 80
             initialDelaySeconds: 20
             periodSeconds: 20
-            timeoutSeconds: 3
-            failureThreshold: 3
+            timeoutSeconds: 5
+            failureThreshold: 10
           resources:
             requests:
               cpu: 100m

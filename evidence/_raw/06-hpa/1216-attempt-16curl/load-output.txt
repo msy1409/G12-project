@@ -1,0 +1,5 @@
+BACKEND ClusterIP=10.43.100.141
+[g12-load] 后端=http://10.43.100.141:8080 并发=16 时长=180s 账号=emp01
+[g12-load] 登录成功，token 已获取
+[g12-load] 完成：成功=470 失败=734（失败非 200 计数）
+[g12-load] 观察：kubectl get hpa -n enterprise-g12 -w；kubectl top pod -l app=g12-backend

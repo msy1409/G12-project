@@ -1,0 +1,6 @@
+[2026-12-16 17:55:48 CST] tokens e=210 a=214 m=206
+[2026-12-16 17:55:50 CST] round1 apply=40 code=140901
+[2026-12-16 17:56:02 CST] round1 笔1 HTTP=409 body={"code":409,"message":"DUPLICATE_CHECKIN","data":null}
+[2026-12-16 17:56:02 CST] round1 笔2 HTTP=200 body={"code":200,"message":"ok","data":{"recordId":35,"applyId":40,"visitorName":"并发压测访客R","checkinTime":"2026-12-16 17:55:51","status":3}}
+[2026-12-16 17:56:02 CST] GOT_409 round1
+[2026-12-16 17:56:02 CST] LOOP_DONE

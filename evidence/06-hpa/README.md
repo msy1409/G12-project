@@ -31,8 +31,8 @@ kubectl run -it load-test --image=busybox:1.36 --rm -n enterprise-g12 -- \
 
 ## 几个必须提前知道的事实
 
-- **`<unknown>/60%`**：backend 没写 `resources.requests.cpu`，HPA 算不出使用率。B 已确认 `06-backend.yaml` 写了 **requests 200m / limits 500m**，所以这里应该是数字。
-- **算一下要多少负载才触发**：HPA 按 `requests × 60%` 算目标 → **200m × 60% = 120m/副本**。一个 busybox 的 `wget` 死循环打到 `/api/actuator/health`，单 Pod 通常只有 **20–40m**，两条腿加起来也到不了 240m，**HPA 很可能一动不动**。
+- **`<unknown>/60%`**：backend 没写 `resources.requests.cpu`，HPA 算不出使用率。现行 `06-backend.yaml` 终态已写 **requests 500m / 512Mi、limits 2 / 1Gi**，所以这里应该是数字。
+- **算一下要多少负载才触发**：HPA 按 `requests × 60%` 算目标 → **500m × 60% = 300m/副本**。一个 busybox 的 `wget` 死循环打到 `/api/actuator/health`，单 Pod 通常只有 **20–40m**，两条腿加起来也到不了 600m，**HPA 很可能一动不动**。
   稳妥做法：**开 4–6 个压测 Pod 并发**（都指向同一个 Service），或者更省事地把 target 临时降到 30%：
   ```bash
   kubectl patch hpa g12-backend-hpa -n enterprise-g12 --type merge -p '{"spec":{"metrics":[{"type":"Resource","resource":{"name":"cpu","target":{"type":"Utilization","averageUtilization":30}}}]}}'
@@ -47,6 +47,6 @@ kubectl run -it load-test --image=busybox:1.36 --rm -n enterprise-g12 -- \
   # 停：kubectl delete pod -n enterprise-g12 -l run=load-test --wait=false
   ```
 - **扩/缩的节奏（按仓库里 `09-hpa.yaml` 的实际 `behavior`，不是 k8s 默认值）**：
-  `scaleUp: stabilizationWindowSeconds 60 + Pods +1 / 30s` → **2→3→4 至少要 1.5–2 分钟**，压 30 秒就停很可能只到 3 甚至没动，**压够 3 分钟再截图**；
-  `scaleDown: stabilizationWindowSeconds 60 + Pods -1 / 60s` → **停压测后约 1–2 分钟开始降**，不是默认的 5 分钟。别按"5 分钟"等。
+  `scaleUp: stabilizationWindowSeconds 60 + Pods +1 / 30s` → **2→3→4 至少要 1.5–2 分钟**，压 30 秒就停很可能只到 3 甚至没动；但本机 6 核单节点不建议用 6 个死循环 Pod 长时间压，看到扩到 3 即可收敛，详见 `06-retest-1216.md`；
+  `scaleDown: stabilizationWindowSeconds 60 + Pods -1 / 60s` → 停压测并等待指标采集稳定后，按 60 秒窗口逐级降回 2。
 - **压测结束要确认 Pod 被回收**：`--rm` 的 Pod 在 Ctrl+C 后删除；`kubectl get pods` 里不该残留 `load-test`。

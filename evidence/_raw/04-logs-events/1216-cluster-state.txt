@@ -1,0 +1,10 @@
+NAMESPACE        NAME                                        READY   STATUS    RESTARTS       AGE     IP            NODE   NOMINATED NODE   READINESS GATES
+kube-system      local-path-provisioner-84db5d44d9-2fcq5     1/1     Running   0              20m     10.42.0.210   s      <none>           <none>
+enterprise-g12   g12-mysql-5dbdfc88c-8hb77                   1/1     Running   0              20m     10.42.0.208   s      <none>           <none>
+enterprise-g12   g12-backend-6cc7f987fb-v2tbp                1/1     Running   0              18m     10.42.0.211   s      <none>           <none>
+enterprise-g12   g12-backend-6cc7f987fb-szh6q                1/1     Running   0              12m     10.42.0.212   s      <none>           <none>
+enterprise-g12   g12-frontend-6f64b48bb6-pl8qc               1/1     Running   0              5m31s   10.42.0.213   s      <none>           <none>
+enterprise-g12   g12-frontend-6f64b48bb6-2jl4d               1/1     Running   0              5m29s   10.42.0.214   s      <none>           <none>
+kube-system      metrics-server-7f7c5f5bbc-8fgzz             1/1     Running   0              4m17s   10.42.0.215   s      <none>           <none>
+kube-system      coredns-6799fbcd5-p8lgp                     1/1     Running   3 (2m8s ago)   20m     10.42.0.209   s      <none>           <none>
+kube-system      ingress-nginx-controller-688d5fbb6b-cxlvg   1/1     Running   2 (89s ago)    3m36s   10.0.2.15     s      <none>           <none>

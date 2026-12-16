@@ -1,0 +1,17 @@
+--- poll1 18:13:55 ---
+Unable to connect to the server: net/http: TLS handshake timeout
+Unable to connect to the server: context deadline exceeded
+Get "https://127.0.0.1:6443/api/v1/namespaces/enterprise-g12/pods?labelSelector=app%3Dg12-backend&limit=500&timeout=40s": net/http: TLS handshake timeout - error from a previous attempt: unexpected EOF
+--- poll2 18:16:11 ---
+Unable to connect to the server: context deadline exceeded
+error: Metrics API not available
+NAME                           READY   STATUS    RESTARTS   AGE
+g12-backend-57cc8858bd-jm6sj   1/1     Running   0          33m
+g12-backend-57cc8858bd-t9mng   1/1     Running   0          29m
+--- poll3 18:18:41 ---
+NAME              REFERENCE                TARGETS   MINPODS   MAXPODS   REPLICAS   AGE
+g12-backend-hpa   Deployment/g12-backend   33%/60%   2         4         2          30m
+error: Metrics API not available
+NAME                           READY   STATUS    RESTARTS   AGE
+g12-backend-57cc8858bd-jm6sj   1/1     Running   0          35m
+g12-backend-57cc8858bd-t9mng   1/1     Running   0          31m

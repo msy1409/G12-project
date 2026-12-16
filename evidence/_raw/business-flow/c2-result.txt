@@ -1,0 +1,7 @@
+[2026-12-16 17:54:28 CST] admin token_len=206
+[2026-12-16 17:54:28 CST] ===== TC-C2 并发核验 apply=39 code=776892（v11） =====
+[2026-12-16 17:54:32 CST] C2 笔1 HTTP=200 body={"code":200,"message":"ok","data":{"recordId":34,"applyId":39,"visitorName":"并发压测访客B","checkinTime":"2026-12-16 17:54:29","status":3}}
+[2026-12-16 17:54:33 CST] C2 笔2 HTTP=400 body={"code":400,"message":"STATE_NOT_ALLOWED","data":null}
+[2026-12-16 17:54:46 CST] DB 核验后: 39	3
+1
+[2026-12-16 17:54:46 CST] DONE

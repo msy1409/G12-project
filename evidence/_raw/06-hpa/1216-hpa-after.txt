@@ -1,0 +1,44 @@
+== final clean rebuild 2026-12-16 21:27:16 VM time ==
+NAME              REFERENCE                TARGETS   MINPODS   MAXPODS   REPLICAS   AGE
+g12-backend-hpa   Deployment/g12-backend   35%/60%   2         4         2          101s
+NAME                            CPU(cores)   MEMORY(bytes)   
+g12-backend-6cc7f987fb-szh6q    169m         211Mi           
+g12-backend-6cc7f987fb-v2tbp    185m         260Mi           
+g12-frontend-6f64b48bb6-2jl4d   3m           6Mi             
+g12-frontend-6f64b48bb6-pl8qc   4m           13Mi            
+g12-mysql-5dbdfc88c-8hb77       230m         416Mi           
+NAME                            READY   STATUS    RESTARTS   AGE     IP            NODE   NOMINATED NODE   READINESS GATES
+g12-mysql-5dbdfc88c-8hb77       1/1     Running   0          20m     10.42.0.208   s      <none>           <none>
+g12-backend-6cc7f987fb-v2tbp    1/1     Running   0          17m     10.42.0.211   s      <none>           <none>
+g12-backend-6cc7f987fb-szh6q    1/1     Running   0          11m     10.42.0.212   s      <none>           <none>
+g12-frontend-6f64b48bb6-pl8qc   1/1     Running   0          5m19s   10.42.0.213   s      <none>           <none>
+g12-frontend-6f64b48bb6-2jl4d   1/1     Running   0          5m17s   10.42.0.214   s      <none>           <none>
+Name:                                                  g12-backend-hpa
+Namespace:                                             enterprise-g12
+Labels:                                                app=g12-backend
+Annotations:                                           <none>
+CreationTimestamp:                                     Wed, 16 Dec 2026 21:25:40 +0800
+Reference:                                             Deployment/g12-backend
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  35% (177m) / 60%
+Min replicas:                                          2
+Max replicas:                                          4
+Behavior:
+  Scale Up:
+    Stabilization Window: 60 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods  Value: 1  Period: 30 seconds
+  Scale Down:
+    Stabilization Window: 60 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods  Value: 1  Period: 60 seconds
+Deployment pods:    2 current / 2 desired
+Conditions:
+  Type            Status  Reason              Message
+  ----            ------  ------              -------
+  AbleToScale     True    ReadyForNewScale    recommended size matches current size
+  ScalingActive   True    ValidMetricFound    the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  False   DesiredWithinRange  the desired count is within the acceptable range
+Events:           <none>

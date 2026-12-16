@@ -1,6 +1,9 @@
 package com.g12.visitor.common;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.CannotAcquireLockException;
+import org.springframework.dao.DeadlockLoserDataAccessException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -54,6 +57,26 @@ public class GlobalExceptionHandler {
         log.warn("illegal argument: {}", e.getMessage());
         return ResponseEntity.badRequest()
                 .body(Result.fail(400, ErrorCode.INVALID_PARAM));
+    }
+
+    @ExceptionHandler(DuplicateKeyException.class)
+    public ResponseEntity<Result<Void>> handleDuplicateKey(DuplicateKeyException e) {
+        log.warn("duplicate key: {}", e.getMostSpecificCause().getMessage());
+        return ResponseEntity.status(409)
+                .body(Result.fail(409, ErrorCode.DUPLICATE_CHECKIN));
+    }
+
+    /**
+     * 并发竞争的另一条路径：两笔核验同时 INSERT visitor_record，
+     * InnoDB 检测到死锁后回滚其中一笔（MySQLTransactionRollbackException），
+     * Spring 翻译为 DeadlockLoserDataAccessException / CannotAcquireLockException。
+     * 语义与唯一键冲突相同——"该预约已被另一笔请求核验"，同样映射 409。
+     */
+    @ExceptionHandler({DeadlockLoserDataAccessException.class, CannotAcquireLockException.class})
+    public ResponseEntity<Result<Void>> handleLockConflict(Exception e) {
+        log.warn("concurrent checkin lock conflict: {}", e.getMessage());
+        return ResponseEntity.status(409)
+                .body(Result.fail(409, ErrorCode.DUPLICATE_CHECKIN));
     }
 
     @ExceptionHandler(Exception.class)

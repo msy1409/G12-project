@@ -1,0 +1,10 @@
+== before load 2026-12-16 18:21:01 ==
+NAME              REFERENCE                TARGETS   MINPODS   MAXPODS   REPLICAS   AGE
+g12-backend-hpa   Deployment/g12-backend   33%/60%   2         4         2          32m
+error: Metrics API not available
+NAME                            READY   STATUS    RESTARTS        AGE    IP            NODE   NOMINATED NODE   READINESS GATES
+g12-mysql-5dbdfc88c-8jc5c       1/1     Running   1 (44m ago)     110m   10.42.0.178   s      <none>           <none>
+g12-backend-57cc8858bd-t9mng    1/1     Running   0               33m    10.42.0.183   s      <none>           <none>
+g12-frontend-6f64b48bb6-rjmxd   1/1     Running   0               24m    10.42.0.185   s      <none>           <none>
+g12-frontend-6f64b48bb6-lxt6z   0/1     Running   0               23m    10.42.0.186   s      <none>           <none>
+g12-backend-57cc8858bd-jm6sj    0/1     Running   1 (4m47s ago)   37m    10.42.0.181   s      <none>           <none>

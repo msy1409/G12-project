@@ -1,0 +1,81 @@
+== HPA scale-up capture 2026-12-16 19:19:28 VM time ==
+--- hpa yaml attempt 1 19:19:29 ---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"autoscaling/v2","kind":"HorizontalPodAutoscaler","metadata":{"annotations":{},"labels":{"app":"g12-backend"},"name":"g12-backend-hpa","namespace":"enterprise-g12"},"spec":{"behavior":{"scaleDown":{"policies":[{"periodSeconds":60,"type":"Pods","value":1}],"stabilizationWindowSeconds":60},"scaleUp":{"policies":[{"periodSeconds":30,"type":"Pods","value":1}],"stabilizationWindowSeconds":60}},"maxReplicas":4,"metrics":[{"resource":{"name":"cpu","target":{"averageUtilization":60,"type":"Utilization"}},"type":"Resource"}],"minReplicas":2,"scaleTargetRef":{"apiVersion":"apps/v1","kind":"Deployment","name":"g12-backend"}}}
+  creationTimestamp: "2026-12-16T10:58:54Z"
+  labels:
+    app: g12-backend
+  name: g12-backend-hpa
+  namespace: enterprise-g12
+  resourceVersion: "4913"
+  uid: 94d440a9-19e8-4fee-86d0-c7a1e6955c97
+spec:
+  behavior:
+    scaleDown:
+      policies:
+      - periodSeconds: 60
+        type: Pods
+        value: 1
+      selectPolicy: Max
+      stabilizationWindowSeconds: 60
+    scaleUp:
+      policies:
+      - periodSeconds: 30
+        type: Pods
+        value: 1
+      selectPolicy: Max
+      stabilizationWindowSeconds: 60
+  maxReplicas: 4
+  metrics:
+  - resource:
+      name: cpu
+      target:
+        averageUtilization: 60
+        type: Utilization
+    type: Resource
+  minReplicas: 2
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: g12-backend
+status:
+  conditions:
+  - lastTransitionTime: "2026-12-16T11:10:16Z"
+    message: 'the HPA controller was unable to get the target''s current scale: the
+      server was unable to return a response in the time allotted, but may still be
+      processing the request'
+    reason: FailedGetScale
+    status: "False"
+    type: AbleToScale
+  - lastTransitionTime: "2026-12-16T11:03:38Z"
+    message: 'the HPA was unable to compute the replica count: failed to get cpu utilization:
+      unable to get metrics for resource cpu: unable to fetch metrics from resource
+      metrics API: the server is currently unable to handle the request (get pods.metrics.k8s.io)'
+    reason: FailedGetResourceMetric
+    status: "False"
+    type: ScalingActive
+  - lastTransitionTime: "2026-12-16T11:01:16Z"
+    message: the desired count is within the acceptable range
+    reason: DesiredWithinRange
+    status: "False"
+    type: ScalingLimited
+  currentMetrics:
+  - resource:
+      current:
+        averageUtilization: 67
+        averageValue: 169m
+      name: cpu
+    type: Resource
+  currentReplicas: 3
+  desiredReplicas: 3
+  lastScaleTime: "2026-12-16T11:00:21Z"
+--- describe hpa ---
+Error from server (Timeout): the server was unable to return a response in the time allotted, but may still be processing the request (get horizontalpodautoscalers.autoscaling g12-backend-hpa)
+--- backend deployment ---
+Unable to connect to the server: net/http: TLS handshake timeout
+--- backend pods ---
+Error from server (Timeout): the server was unable to return a response in the time allotted, but may still be processing the request (get pods)

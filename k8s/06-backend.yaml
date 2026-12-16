@@ -11,6 +11,8 @@ metadata:
     app: g12-backend
     tier: backend
 spec:
+  # 与 HPA minReplicas=2 对齐。冷启动期若节点 CPU 紧张，可临时缩到 1 待 Ready 后再扩回 2，
+  # 避免两个 JVM 同时冷启动抢 CPU（2026-12-16 实测：双 JVM 冷启动曾把 6 核打满导致 137）。
   replicas: 2
   selector:
     matchLabels:
@@ -23,8 +25,10 @@ spec:
     spec:
       containers:
         - name: backend
-          image: g12-api:v4
+          image: g12-api:v11
           imagePullPolicy: IfNotPresent
+          # 显式限堆，控制容器 RSS，避免冷启动/装配期堆涨破 1Gi cgroup 限额被 OOMKill(137)
+          command: ["java", "-Xms256m", "-Xmx512m", "-XX:+UseG1GC", "-jar", "/app/app.jar"]
           ports:
             - name: http
               containerPort: 8080
@@ -48,10 +52,10 @@ spec:
                   key: JWT_SECRET
           resources:
             requests:
-              cpu: "200m"
+              cpu: "500m"
               memory: "512Mi"
             limits:
-              cpu: "1"
+              cpu: "2"
               memory: "1Gi"
           # 后端冷启动较慢（warm 约 15–18s，冷启动历史约 212s）：
           # startupProbe 容忍启动期；startup 成功后 readinessProbe 判就绪、
@@ -62,7 +66,7 @@ spec:
               path: /api/actuator/health
               port: 8080
               scheme: HTTP
-            failureThreshold: 24
+            failureThreshold: 36
             periodSeconds: 10
             successThreshold: 1
             timeoutSeconds: 1
@@ -80,10 +84,10 @@ spec:
               path: /api/actuator/health
               port: 8080
               scheme: HTTP
-            initialDelaySeconds: 180
+            initialDelaySeconds: 300
             periodSeconds: 20
             timeoutSeconds: 3
-            failureThreshold: 3
+            failureThreshold: 5
 ---
 apiVersion: v1
 kind: Service

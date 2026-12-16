@@ -13,13 +13,13 @@
 | 命名空间 | `enterprise-g12` | C |
 | 集群 | minikube，docker driver，4 核 / 6 GiB | C |
 | MySQL | `mysql:8.0`，Deployment/Service `g12-mysql`，3306 | C |
-| 后端镜像 | 基线清单 `g12-api:v2`（修复后代码）；`g12-api:v1` 作为发布/回滚演示的对照基线镜像 | B 构建 |
+| 后端镜像 | 基线清单 `g12-api:v2`（修复后代码）；`g12-api:v1` 作为发布/回滚演示的对照基线镜像；2026-12-16 并发 409 热修复后现行 `g12-api:v11`（见 `evidence/05-release-rollback/09-hotfix-v9-v11.md`） | B 构建 |
 | 前端镜像 | `g12-web:v1` | A 构建 |
 | 后端 Service | `g12-backend`，port **8080** → targetPort **8080** | B（2026-11-13 确认，**不是手册原文的 80**） |
 | 前端 Service | `g12-frontend`，port **80** → targetPort **80** | A |
 | Ingress | `g12-ingress`，host `g12.course.local`，pathType Prefix → `g12-frontend:80` | A（2026-11-24 已交付，见 §9） |
 | 健康检查路径 | `/api/actuator/health`（后端 `context-path: /api`） | B |
-| 后端 resources | requests **200m / 512Mi**，limits **500m / 1Gi** | B（HPA 60% × 200m = **120m/副本** 才触发，压测要加并发，见 `evidence/06-hpa/README.md`） |
+| 后端 resources | requests **500m / 512Mi**，limits **2 / 1Gi**（2026-12-16 终态值；11-28 早期为 200m/500m，12-16 复测先用 250m 触发 2→3 后调为 500m 稳定空闲态） | B（HPA 60% × 500m = **300m/副本** 才触发；250m 阶段阈值 150m 曾实测扩到 3，见 `evidence/06-hpa/06-retest-1216.md`） |
 | v2 的可见改动 | `/auth/login`、`/auth/me` 的返回里多 `apiVersion:"v2"` | B（发布/回滚的验证判据） |
 | 库 / 账号 | `ctts_g12` / `root`；密码只在 Secret 里 | C |
 

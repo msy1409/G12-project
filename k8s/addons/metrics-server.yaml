@@ -81,6 +81,7 @@ spec:
           ports:
             - name: https
               containerPort: 4443
+          # 单节点高负载期采集组件易被 CPU 节流导致探针误杀，窗口放宽、限额上调（2026-12-16 实测调优）
           readinessProbe:
             httpGet:
               path: /readyz
@@ -88,6 +89,8 @@ spec:
               scheme: HTTPS
             initialDelaySeconds: 5
             periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 10
           livenessProbe:
             httpGet:
               path: /livez
@@ -95,12 +98,14 @@ spec:
               scheme: HTTPS
             initialDelaySeconds: 15
             periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 10
           resources:
             requests:
               cpu: 100m
               memory: 80Mi
             limits:
-              cpu: 200m
+              cpu: 500m
               memory: 200Mi
 ---
 apiVersion: v1
